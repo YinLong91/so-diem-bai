@@ -134,7 +134,9 @@ textarea { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(
     <details id="settings">
       <summary>Người chơi và cài đặt</summary>
       <div class="set">
+        <p class="hint" style="margin:0">Sửa tên trong ô bên dưới, hoặc bấm thẳng vào tên trên bảng điểm.</p>
         <div class="plist" id="plist"></div>
+        <p class="hint" id="nmsg" role="status" aria-live="polite" style="margin:0"></p>
         <button type="button" id="addPlayer">Thêm người chơi</button>
         <button type="button" id="clearRounds">Xóa hết các ván</button>
         <div class="backup">
@@ -151,8 +153,8 @@ textarea { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(
 </main>
 
 <script>
-/* Điểm lấy từ bản trên claude.ai ngày 12/12/2026 — chỉ dùng khi máy chưa có điểm. */
-var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long"},{"id":"sts26w","name":"Hiền"},{"id":"5hr512","name":"Lít"},{"id":"myv0bo","name":"Vy"}],"rounds":[{"id":"7m1mjm","scores":{"5hr512":-28,"lgk8pn":26,"sts26w":-22,"yvkazi":24}},{"id":"fakpa5","scores":{"5hr512":-6,"lgk8pn":2,"sts26w":0,"yvkazi":4}},{"id":"5y2o8p","scores":{"5hr512":10,"lgk8pn":-6,"sts26w":0,"yvkazi":-4}},{"id":"co0si0","scores":{"5hr512":-4,"lgk8pn":2,"sts26w":4,"yvkazi":-2}},{"id":"34sb6e","scores":{"5hr512":-8,"lgk8pn":-6,"sts26w":0,"yvkazi":14}},{"id":"5f7ubh","scores":{"5hr512":0,"lgk8pn":-6,"sts26w":-4,"yvkazi":10}},{"id":"9rujgo","scores":{"5hr512":-8,"lgk8pn":2,"sts26w":6,"yvkazi":0}},{"id":"bzxsd1","scores":{"5hr512":8,"lgk8pn":2,"sts26w":-4,"yvkazi":-6}},{"id":"5rf27m","scores":{"5hr512":-2,"lgk8pn":-6,"sts26w":8,"yvkazi":0}},{"id":"wq5r6w","scores":{"5hr512":-6,"lgk8pn":-2,"sts26w":-8,"yvkazi":16}},{"id":"vzpab1","scores":{"5hr512":-6,"lgk8pn":8,"sts26w":-4,"yvkazi":2}},{"id":"8phf9h","scores":{"5hr512":2,"lgk8pn":-6,"sts26w":8,"yvkazi":-4}},{"id":"p8iwi2","scores":{"5hr512":0,"lgk8pn":-10,"sts26w":0,"yvkazi":10}},{"id":"hict1x","scores":{"5hr512":10,"myv0bo":-2,"sts26w":0,"yvkazi":-8}},{"id":"h0kjd7","scores":{"5hr512":0,"myv0bo":-14,"sts26w":0,"yvkazi":14}},{"id":"u05pit","scores":{"5hr512":-2,"myv0bo":0,"sts26w":10,"yvkazi":-8}},{"id":"l1m1uz","scores":{"5hr512":-6,"myv0bo":10,"sts26w":-4,"yvkazi":0}},{"id":"vcbo6f","scores":{"5hr512":4,"myv0bo":2,"sts26w":-4,"yvkazi":-2}},{"id":"v0s3u6","scores":{"5hr512":2,"myv0bo":-6,"sts26w":8,"yvkazi":-4}},{"id":"cz4hf8","scores":{"5hr512":12,"myv0bo":-2,"sts26w":-14,"yvkazi":4}},{"id":"7gbdga","scores":{"5hr512":-4,"myv0bo":0,"sts26w":-6,"yvkazi":10}},{"id":"x2k6aj","scores":{"5hr512":-4,"myv0bo":-6,"sts26w":8,"yvkazi":2}},{"id":"flfrfq","scores":{"5hr512":-4,"myv0bo":-6,"sts26w":0,"yvkazi":10}}],"updatedAt":1797062302141};
+/* Lần đầu mở: chỉ có tên người chơi, chưa có ván nào. */
+var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long"},{"id":"sts26w","name":"Thơ"},{"id":"5hr512","name":"Huyền"},{"id":"myv0bo","name":"Vy"}],"rounds":[]};
 
 (function () {
   var KEY = 'so-diem-bai-v1', MAXP = 8, MINP = 2;
@@ -191,7 +193,7 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     $('scores').innerHTML = state.players.map(function (p, i) {
       var d = last ? (Number(last.scores[p.id]) || 0) : null;
       return '<article class="score">' +
-        '<div class="shead" style="background:' + colors[i % colors.length] + '">' +
+        '<div class="shead" data-rename="' + p.id + '" role="button" aria-label="Đổi tên ' + esc(p.name) + '" style="cursor:pointer;background:' + colors[i % colors.length] + '">' +
         '<div class="sname">' + esc(p.name) + '</div></div>' +
         '<div class="snum ' + cls(t[p.id]) + '">' + plain(t[p.id]) + '</div>' +
         '<div class="sdelta ' + (d !== null ? cls(d) : 'zero') + '">' + (d !== null ? signed(d) : '·') + '</div>' +
@@ -333,12 +335,41 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     });
   });
 
-  $('plist').addEventListener('input', function (e) {
-    var i = e.target.closest('[data-name]'); if (!i) return;
+  function renameFrom(i, final) {
     var p = state.players.filter(function (x) { return x.id === i.dataset.name; })[0];
     if (!p) return;
-    p.name = i.value.trim() || 'Người chơi';
-    save(); renderScores(); renderHistory();
+    var name = i.value.trim();
+    if (!name) { if (!final) return; name = p.name; i.value = name; }
+    if (name !== p.name) {
+      p.name = name;
+      save(); renderScores(); renderHistory();
+    }
+    if (final) { var m = $('nmsg'); if (m) m.textContent = 'Đã lưu tên ' + name + '.'; }
+  }
+  $('plist').addEventListener('input', function (e) {
+    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, false);
+  });
+  $('plist').addEventListener('change', function (e) {
+    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, true);
+  });
+  $('plist').addEventListener('compositionend', function (e) {
+    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, false);
+  });
+  $('plist').addEventListener('blur', function (e) {
+    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, true);
+  }, true);
+
+  /* Bấm vào tên trên ô điểm để đổi tên nhanh. */
+  $('scores').addEventListener('click', function (e) {
+    var h = e.target.closest('[data-rename]'); if (!h) return;
+    var p = state.players.filter(function (x) { return x.id === h.dataset.rename; })[0];
+    if (!p) return;
+    var name = window.prompt('Tên mới cho ' + p.name + ':', p.name);
+    if (name === null) return;
+    name = name.trim().slice(0, 14);
+    if (!name || name === p.name) return;
+    p.name = name;
+    save(); renderAll();
   });
   $('plist').addEventListener('click', function (e) {
     var b = e.target.closest('[data-rm]'); if (!b || b.disabled) return;
