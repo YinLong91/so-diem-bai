@@ -66,7 +66,13 @@ input, textarea { font: inherit; -webkit-appearance: none; }
 .pc { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; min-width: 0; position: relative; }
 .pc::before { content: ""; display: block; height: 4px; background: var(--pc); }
 .pc-top { padding: 8px 4px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.pname { border: none; background: none; padding: 2px 4px; font-weight: 650; font-size: 0.95rem; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; }
+.pname { border: none; background: none; padding: 2px 4px 4px; font-weight: 700; font-size: 1.15rem; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; }
+.uline { position: relative; display: block; width: 96%; height: 10px; margin: -2px auto 2px; }
+.uline::before { content: ""; position: absolute; left: 10%; right: 10%; top: 2px; height: 6px; border-radius: 50%;
+  background: radial-gradient(ellipse at center, rgba(232,200,120,.25) 0%, rgba(232,200,120,0) 70%); }
+.uline::after { content: ""; position: absolute; left: 0; right: 0; top: 4.25px; height: 1.5px;
+  background: linear-gradient(90deg, rgba(200,160,80,0) 0%, #C9A04E 18%, #F6E2A8 50%, #C9A04E 82%, rgba(200,160,80,0) 100%);
+  clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); -webkit-clip-path: polygon(0 50%, 50% 0, 100% 50%, 50% 100%); }
 .ptotal { font-size: 2rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
 .pdelta { font-size: 0.75rem; font-weight: 600; min-height: 1.1em; opacity: .85; }
 .pdelta.zero { opacity: .6; }
@@ -167,6 +173,8 @@ details[open] > summary::before { content: "▾"; }
 .sw input:checked + i { background: var(--accent); }
 .sw input:checked + i::after { transform: translateX(20px); }
 .sw input:focus-visible + i { outline: 3px solid var(--accent); outline-offset: 2px; }
+.field { display: flex; flex-direction: column; gap: 6px; font-size: 0.95rem; }
+.field input { border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 12px; }
 textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; resize: vertical; }
 .note { min-height: 1.2em; font-size: 0.88rem; color: var(--muted); margin: 0; }
 .note.err { color: var(--neg); }
@@ -178,7 +186,7 @@ textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); co
 .toast span { flex: 1 1 auto; min-width: 0; font-size: 0.92rem; }
 .toast button { border: none; background: var(--bg); color: var(--ink); border-radius: 8px; min-height: 40px; padding: 0 14px; font-weight: 700; flex: 0 0 auto; }
 
-@media (max-width: 360px) { .ptotal { font-size: 1.7rem; } .pname { font-size: 0.85rem; } #balance { font-size: 0.82rem; } }
+@media (max-width: 360px) { .ptotal { font-size: 1.7rem; } .pname { font-size: 1rem; } #balance { font-size: 0.82rem; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -230,6 +238,10 @@ textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); co
       <h2>Âm thanh</h2>
       <label class="sw"><span>Tiếng báo khi lưu ván</span><input type="checkbox" id="optSound"><i aria-hidden="true"></i></label>
       <label class="sw"><span>Đọc tên người bét sau mỗi ván</span><input type="checkbox" id="optVoice"><i aria-hidden="true"></i></label>
+      <label class="field"><span>Chữ đọc sau tên người bét</span>
+        <input type="text" id="optWord" maxlength="40" placeholder="Bét" autocomplete="off">
+      </label>
+      <p class="note" style="margin-top:-2px">Ví dụ: “Huyền <b id="wordEx">Bét</b>”. Để trống thì đọc là “Bét”.</p>
       <button type="button" class="btn soft" id="testVoice">Nghe thử</button>
       <p class="note" id="vmsg" role="status" aria-live="polite"></p>
     </div>
@@ -392,8 +404,9 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     if (losers.length === state.players.length) return 'Mọi người đang bằng điểm';
     var names = losers.map(function (p) { return p.name; });
     var joined = names.length > 1 ? names.slice(0, -1).join(', ') + ' và ' + names[names.length - 1] : names[0];
-    return joined + ' đang bét';
+    return joined + ' ' + loseWord();
   }
+  function loseWord() { var w = String(state.loseWord || '').trim(); return w || 'Bét'; }
 
   /* ----- 4 cột điểm ----- */
   function renderBoard() {
@@ -405,7 +418,7 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
       var d = last ? (Number(last.scores[p.id]) || 0) : null;
       return '<article class="pc" style="--pc:' + colorOf(i) + '">' +
         '<div class="pc-top">' +
-          '<button type="button" class="pname" data-rename="' + p.id + '" aria-label="Đổi tên ' + esc(p.name) + '">' + esc(p.name) + '</button>' +
+          '<button type="button" class="pname" data-rename="' + p.id + '" aria-label="Đổi tên ' + esc(p.name) + '">' + esc(p.name) + '</button><span class="uline" aria-hidden="true"></span>' +
           '<div class="ptotal num ' + cls(t[p.id]) + '">' + plain(t[p.id]) + '</div>' +
           '<div class="pdelta num ' + (d !== null ? cls(d) : 'zero') + '">' + (d !== null ? signed(d) : '—') + '</div>' +
         '</div>' +
@@ -556,12 +569,16 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     $('addPlayer').disabled = state.players.length >= MAXP;
     $('optSound').checked = soundOn();
     $('optVoice').checked = voiceOn();
+    if (document.activeElement !== $('optWord')) $('optWord').value = state.loseWord || '';
+    $('wordEx').textContent = loseWord();
   }
+  $('optWord').addEventListener('input', function () { state.loseWord = this.value; $('wordEx').textContent = loseWord(); save(); });
+  $('optWord').addEventListener('change', function () { state.loseWord = this.value.trim(); this.value = state.loseWord; save(); });
   $('optSound').addEventListener('change', function () { state.sound = this.checked; save(); if (this.checked) sTing(); });
   $('optVoice').addEventListener('change', function () { state.voice = this.checked; save(); });
   $('testVoice').addEventListener('click', function () {
     sTing();
-    var text = lastPlaceText() || 'Huyền đang bét';
+    var text = lastPlaceText() || ((state.players[2] || state.players[0]).name + ' ' + loseWord());
     var m = $('vmsg');
     if (speak(text)) { m.textContent = 'Đang đọc: “' + text + '”. Không nghe thấy thì kiểm tra nút im lặng bên hông máy.'; m.className = 'note'; }
     else { m.textContent = 'Máy này chưa có giọng đọc tiếng Việt nên không đọc tên được. Tiếng báo vẫn chạy bình thường.'; m.className = 'note err'; }
@@ -803,7 +820,7 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     arm(b, 'Sẽ thay toàn bộ điểm hiện tại. Bấm lần nữa', function () {
       undoable('Đã khôi phục từ bản sao lưu', function () {
         var keepBk = state.lastBackupAt;
-        state = { players: data.players, rounds: data.rounds, sessions: data.sessions || [], lowWins: !!data.lowWins, draft: {}, lastBackupAt: keepBk, sound: state.sound, voice: state.voice };
+        state = { players: data.players, rounds: data.rounds, sessions: data.sessions || [], lowWins: !!data.lowWins, draft: {}, lastBackupAt: keepBk, sound: state.sound, voice: state.voice, loseWord: state.loseWord };
         selRound = null; save(); renderAll();
       });
       $('backupBox').value = '';
