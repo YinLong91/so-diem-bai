@@ -1,163 +1,273 @@
 <!doctype html>
-<html lang="vi">
+<html lang="vi" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Sổ Điểm Bài">
-<meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="theme-color" content="#1B6B4C">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0D1210">
 <title>Sổ Điểm Bài</title>
-<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231B6B4C'/%3E%3Ctext x='90' y='122' font-size='110' text-anchor='middle' fill='white'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%23176B4D'/%3E%3Ctext x='90' y='122' font-size='110' text-anchor='middle' fill='white'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
 <style>
+/* Bố cục: tiêu đề gọn → 4 cột điểm (tổng + ô nhập ván mới) → NGAY DƯỚI là Tổng ván · Bù · Lưu ván
+   (để khi bàn phím iPhone bật lên vẫn thấy nút Lưu) → 3 mục: Ván đã chơi / Các buổi / Cài đặt. */
 :root {
-  --bg: #EEF2EF; --surface: #FFFFFF; --surface-2: #E3EAE5; --ink: #14261E; --muted: #5A6D63;
-  --line: #CBD6CF; --accent: #1B6B4C; --accent-ink: #FFFFFF; --pos: #1B7A4E; --neg: #B83227;
-  --lead: #B7791F; --lead-bg: #FBF1DC;
-  --font-display: "Avenir Next Condensed", "Arial Narrow", -apple-system, sans-serif;
-  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --bg: #F4F5F2; --surface: #FFFFFF; --surface-2: #EEF0EC; --ink: #17201B; --muted: #56605A;
+  --line: #E3E6E1; --accent: #176B4D; --accent-ink: #FFFFFF; --pos: #138A55; --neg: #D1393A;
+  --warn: #C26A00; --warn-soft: #FDF1E2; --neg-soft: #FCEBEB; --lead: #C98A12;
+  --shadow: 0 1px 2px rgba(20,30,25,.05), 0 3px 12px rgba(20,30,25,.05);
+  --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
+  --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
+  --radius: 14px;
   color-scheme: light;
 }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) {
-    --bg: #0E1914; --surface: #15251D; --surface-2: #1C3128; --ink: #E5EEE8; --muted: #93A89C;
-    --line: #2B4337; --accent: #3FB886; --accent-ink: #06150F; --pos: #5DD39E; --neg: #FF8A7E;
-    --lead: #E8B64C; --lead-bg: #2D2813; color-scheme: dark;
+    --bg: #0D1210; --surface: #161D1A; --surface-2: #1F2824; --ink: #EDF2EF; --muted: #A3AEA8;
+    --line: #29332E; --accent: #3DBE8B; --accent-ink: #062016; --pos: #4CD69A; --neg: #FF7A72;
+    --warn: #FFAE4D; --warn-soft: #2E2312; --neg-soft: #3A1E1D; --lead: #F0B43C; --shadow: none; color-scheme: dark;
   }
 }
 :root[data-theme="dark"] {
-  --bg: #0E1914; --surface: #15251D; --surface-2: #1C3128; --ink: #E5EEE8; --muted: #93A89C;
-  --line: #2B4337; --accent: #3FB886; --accent-ink: #06150F; --pos: #5DD39E; --neg: #FF8A7E;
-  --lead: #E8B64C; --lead-bg: #2D2813; color-scheme: dark;
+  --bg: #0D1210; --surface: #161D1A; --surface-2: #1F2824; --ink: #EDF2EF; --muted: #A3AEA8;
+  --line: #29332E; --accent: #3DBE8B; --accent-ink: #062016; --pos: #4CD69A; --neg: #FF7A72;
+  --warn: #FFAE4D; --warn-soft: #2E2312; --neg-soft: #3A1E1D; --lead: #F0B43C; --shadow: none; color-scheme: dark;
 }
-* { box-sizing: border-box; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+[hidden] { display: none !important; }
 html { -webkit-text-size-adjust: 100%; }
 body {
-  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
-  font-size: 16px; line-height: 1.45;
-  padding-top: max(20px, env(safe-area-inset-top, 0px));
-  padding-bottom: max(56px, env(safe-area-inset-bottom, 0px));
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font); font-size: 16px; line-height: 1.4;
+  padding-top: max(12px, env(safe-area-inset-top, 0px));
   padding-left: max(16px, env(safe-area-inset-left, 0px));
   padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-bottom: max(32px, env(safe-area-inset-bottom, 0px));
 }
-.app { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
-h1, h2 { font-family: var(--font-display); margin: 0; }
-h1 { font-size: 2.4rem; line-height: 1; font-weight: 700; }
-h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-.top { display: flex; flex-direction: column; gap: 6px; }
-.suits { display: flex; gap: 8px; font-size: 0.95rem; color: var(--muted); letter-spacing: 0.1em; }
-.suits .r { color: var(--neg); }
-.sub { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
-.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--surface-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
-.banner span { flex: 1 1 200px; min-width: 0; }
-.scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
-.score { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; text-align: center; }
-.shead { color: #fff; padding: 7px 4px 8px; display: flex; flex-direction: column; gap: 1px; }
-.sdelta { font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1; font-variant-numeric: tabular-nums; padding: 0 4px 9px; }
-.sname { color: #fff; font-weight: 700; font-size: 1.35rem; line-height: 1.05; overflow-wrap: anywhere; }
-.snum { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; padding: 9px 4px 3px; }
-.score input[type="text"] { width: 100%; border: none; border-top: 1px solid var(--line); border-radius: 0; min-height: 46px; padding: 0 6px; text-align: center; font-size: 1.2rem; background: var(--bg); color: var(--ink); }
-.score .sign { width: 100%; border: none; border-top: 1px solid var(--line); border-radius: 0; min-height: 40px; font-size: 1.05rem; background: var(--surface-2); min-width: 0; }
-.pos { color: var(--pos); } .neg { color: var(--neg); } .zero { color: var(--muted); }
-.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
-.prow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
-.field { display: flex; gap: 6px; flex: 0 0 auto; }
-input[type="text"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; min-height: 44px; -webkit-appearance: none; }
-button { font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); -webkit-appearance: none; }
-button.sign { min-width: 44px; padding: 0; font-size: 1.1rem; }
-button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); flex: 1 1 140px; }
-button.ghost { background: transparent; flex: 1 1 140px; }
-button.armed { background: var(--neg); border-color: var(--neg); color: var(--bg); }
-button:disabled { opacity: 0.5; cursor: not-allowed; }
+.app { max-width: 640px; margin: 0 auto; display: flex; flex-direction: column; gap: 12px; }
+button { font: inherit; color: inherit; cursor: pointer; -webkit-appearance: none; }
+input, textarea { font: inherit; -webkit-appearance: none; }
 :focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
-.sumline { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
-.sumline b { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
-.actions { display: flex; flex-wrap: wrap; gap: 10px; }
-#msg { margin: 0; min-height: 1.3em; font-size: 0.9rem; color: var(--muted); }
-#msg.err { color: var(--neg); }
-.hint { margin: 8px 0 0; font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
-.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+.pos { color: var(--pos); } .neg { color: var(--neg); } .zero { color: var(--muted); }
+.num { font-family: var(--font-num); font-variant-numeric: tabular-nums; }
+
+/* Tiêu đề */
+.bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 2px 2px 0; }
+.brand { display: flex; align-items: center; gap: 10px; min-width: 0; }
+.logo { width: 34px; height: 34px; border-radius: 10px; background: var(--accent); color: var(--accent-ink); display: grid; place-items: center; font-size: 19px; flex: 0 0 auto; }
+.brand h1 { margin: 0; font-size: 1.1rem; font-weight: 700; letter-spacing: -0.01em; line-height: 1.15; }
+.brand p { margin: 1px 0 0; font-size: 0.85rem; color: var(--muted); }
+.chip { border: 1px solid var(--line); background: var(--surface); border-radius: 999px; padding: 0 12px; font-size: 0.8rem; font-weight: 600; color: var(--muted); white-space: nowrap; min-height: 34px; }
+.chip.warn { color: var(--warn); border-color: var(--warn); background: var(--warn-soft); }
+
+/* 4 cột điểm */
+.board { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px; }
+.pc { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; min-width: 0; position: relative; }
+.pc::before { content: ""; display: block; height: 4px; background: var(--pc); }
+.pc-top { padding: 8px 4px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1px; }
+.pname { border: none; background: none; padding: 2px 4px; font-weight: 650; font-size: 0.95rem; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; }
+.ptotal { font-size: 2rem; font-weight: 700; line-height: 1.05; letter-spacing: -0.02em; }
+.pdelta { font-size: 0.75rem; font-weight: 600; min-height: 1.1em; opacity: .85; }
+.pdelta.zero { opacity: .6; }
+.pc-in { border-top: 1px solid var(--line); background: var(--surface-2); display: flex; flex-direction: column; }
+.pc-in input { width: 100%; border: none; background: transparent; color: var(--ink); text-align: center; font-size: 1.3rem; font-weight: 650; min-height: 50px; padding: 0 4px; font-family: var(--font-num); font-variant-numeric: tabular-nums; border-radius: 0; }
+.pc-in input::placeholder { color: var(--muted); opacity: .45; font-weight: 500; }
+.pc-in input:focus { outline: none; background: var(--surface); box-shadow: inset 0 0 0 2px var(--accent); }
+.pc-in.minus { background: var(--neg-soft); }
+.pc-in.minus input { color: var(--neg); }
+.pc-in .sign { border: none; border-top: 1px solid var(--line); background: transparent; min-height: 44px; font-size: 1.15rem; font-weight: 700; color: var(--muted); border-radius: 0; }
+.pc-in.minus .sign { color: var(--neg); }
+.pc-in .sign:active { background: var(--line); }
+
+/* Hàng Tổng · Bù · Lưu ván — ngay dưới cột điểm */
+.act { display: flex; align-items: stretch; gap: 8px; }
+.sum { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.15; padding: 0 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.sum small { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.sum b { font-family: var(--font-num); font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.sum.ok b { color: var(--pos); }
+.sum.off { background: var(--warn-soft); border-color: var(--warn); }
+.sum.off b { color: var(--warn); }
+.sum.err { background: var(--neg-soft); border-color: var(--neg); }
+.sum.err b { color: var(--neg); font-size: 0.95rem; }
+.sum.done b { color: var(--pos); font-size: 0.95rem; }
+.act .btn { min-height: 54px; }
+#balance { padding: 0 12px; max-width: 42%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
+#saveRound { padding: 0 20px; }
+#saveRound.dim { opacity: .45; }
+
+/* 3 mục */
+.seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-2); border-radius: 12px; padding: 3px; gap: 3px; margin-top: 4px; }
+.seg button { border: none; background: transparent; border-radius: 9px; min-height: 40px; font-size: 0.9rem; font-weight: 600; color: var(--muted); padding: 0 4px; white-space: nowrap; }
+.seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.panel h2 { margin: 0; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
+.empty { margin: 4px 0; color: var(--muted); font-size: 0.95rem; text-align: center; padding: 14px 8px; }
+
+/* Bảng ván */
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; margin: 0 -14px; padding: 0 14px; }
 table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
-th { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
-th:first-child, td:first-child { text-align: left; color: var(--muted); }
-td.v { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
-td.x { width: 1%; padding-right: 0; }
-td.x button { min-height: 36px; padding: 0 10px; font-size: 0.85rem; }
-.empty { margin: 0; color: var(--muted); }
-.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
-.pager span { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
-details summary { cursor: pointer; font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
-details[open] summary { margin-bottom: 14px; }
-.set { display: flex; flex-direction: column; gap: 14px; }
+th, td { padding: 10px 6px; text-align: center; white-space: nowrap; }
+tbody tr + tr td { border-top: 1px solid var(--line); }
+th { font-size: 0.78rem; font-weight: 600; color: var(--muted); padding-top: 0; }
+th:first-child, td:first-child { text-align: left; color: var(--muted); font-size: 0.85rem; width: 1%; padding-left: 0; }
+td.v { font-family: var(--font-num); font-size: 1.08rem; font-weight: 600; }
+tr.rowsel td { background: var(--surface-2); }
+#history tbody tr { cursor: pointer; }
+.rowbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; background: var(--surface-2); border-radius: 10px; padding: 6px 6px 6px 12px; font-size: 0.9rem; }
+.mini { border: 1px solid var(--line); background: var(--surface); border-radius: 8px; min-height: 36px; padding: 0 12px; font-size: 0.85rem; font-weight: 600; color: var(--muted); }
+.mini.del { color: var(--neg); border-color: var(--neg); }
+.mini.armed, .btn.armed { background: var(--neg); border-color: var(--neg); color: #fff; }
+.mini:disabled { opacity: .4; }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.pager span { font-size: 0.85rem; color: var(--muted); }
+.hint { margin: 0; font-size: 0.82rem; color: var(--muted); text-align: center; }
+
+/* Nút */
+.btn { border: 1px solid var(--line); background: var(--surface); border-radius: 12px; min-height: 46px; padding: 0 16px; font-weight: 650; font-size: 0.95rem; }
+.btn:disabled { opacity: .45; cursor: not-allowed; }
+.btn.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+.btn.soft { background: var(--surface-2); border-color: var(--line); }
+.btn.danger { color: var(--neg); }
+.btn.block { width: 100%; }
+.row { display: flex; gap: 8px; flex-wrap: wrap; }
+.row > .btn { flex: 1 1 140px; }
+
+/* Các buổi */
+.sess { border: 1px solid var(--line); border-radius: 12px; padding: 12px; display: flex; flex-direction: column; gap: 10px; }
+.sess + .sess { margin-top: 10px; }
+.sess-head { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+.sess-head b { font-weight: 650; font-size: 1rem; }
+.sess-head small { display: block; color: var(--muted); font-size: 0.82rem; margin-top: 1px; }
+.rank { display: flex; flex-direction: column; gap: 6px; }
+.rank div { display: flex; align-items: center; gap: 8px; font-size: 0.95rem; }
+.rank .n { width: 18px; color: var(--muted); font-size: 0.82rem; font-weight: 600; }
+.rank .dot { width: 8px; height: 8px; border-radius: 50%; flex: 0 0 auto; }
+.rank .nm { flex: 1 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rank b { font-family: var(--font-num); font-variant-numeric: tabular-nums; font-size: 1.02rem; }
+.tag { color: var(--lead); font-weight: 700; font-size: 0.8rem; margin-left: 6px; }
+details > summary { cursor: pointer; font-size: 0.88rem; color: var(--muted); font-weight: 600; list-style: none; min-height: 32px; display: flex; align-items: center; }
+details > summary::-webkit-details-marker { display: none; }
+details > summary::before { content: "▸"; margin-right: 6px; }
+details[open] > summary::before { content: "▾"; }
+
+/* Cài đặt */
+.group { display: flex; flex-direction: column; gap: 8px; }
+.group + .group { border-top: 1px solid var(--line); padding-top: 14px; }
+.group p { margin: 0; font-size: 0.88rem; color: var(--muted); }
 .plist { display: flex; flex-direction: column; gap: 8px; }
-.plist .prow input { width: 100%; text-align: left; flex: 1 1 auto; }
-.plist .prow { gap: 8px; }
-.plist .prow .field { flex: 1 1 auto; min-width: 0; }
-textarea { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; resize: vertical; }
-.backup { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
-.backup p { margin: 0; font-size: 0.9rem; color: var(--muted); }
-#bmsg { min-height: 1.3em; } #bmsg.err { color: var(--neg); }
+.prow { display: flex; align-items: center; gap: 8px; }
+.prow .dot { width: 10px; height: 10px; border-radius: 50%; flex: 0 0 auto; }
+.prow input { flex: 1 1 auto; min-width: 0; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; min-height: 44px; padding: 0 12px; }
+.prow .mini { min-height: 44px; }
+.sw { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; cursor: pointer; font-size: 0.95rem; }
+.sw input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.sw i { position: relative; flex: 0 0 auto; width: 51px; height: 31px; border-radius: 999px; background: var(--line); transition: background .2s; }
+.sw i::after { content: ""; position: absolute; top: 2px; left: 2px; width: 27px; height: 27px; border-radius: 50%; background: #fff; box-shadow: 0 1px 3px rgba(0,0,0,.3); transition: transform .2s; }
+.sw input:checked + i { background: var(--accent); }
+.sw input:checked + i::after { transform: translateX(20px); }
+.sw input:focus-visible + i { outline: 3px solid var(--accent); outline-offset: 2px; }
+textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 10px; padding: 10px 12px; font-size: 0.85rem; resize: vertical; }
+.note { min-height: 1.2em; font-size: 0.88rem; color: var(--muted); margin: 0; }
+.note.err { color: var(--neg); }
+.note.ok { color: var(--pos); }
+
+/* Hoàn tác */
+.toast { position: fixed; left: 16px; right: 16px; bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 30; max-width: 520px; margin: 0 auto;
+  display: flex; align-items: center; gap: 12px; background: var(--ink); color: var(--bg); border-radius: 12px; padding: 8px 8px 8px 16px; box-shadow: 0 8px 28px rgba(0,0,0,.25); }
+.toast span { flex: 1 1 auto; min-width: 0; font-size: 0.92rem; }
+.toast button { border: none; background: var(--bg); color: var(--ink); border-radius: 8px; min-height: 40px; padding: 0 14px; font-weight: 700; flex: 0 0 auto; }
+
+@media (max-width: 360px) { .ptotal { font-size: 1.7rem; } .pname { font-size: 0.85rem; } #balance { font-size: 0.82rem; } }
+@media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
 <body>
-<main class="app">
-  <header class="top">
-    <div class="suits" aria-hidden="true"><span>♠</span><span class="r">♥</span><span>♣</span><span class="r">♦</span></div>
-    <h1>Sổ Điểm Bài</h1>
-    <p class="sub" id="meta"></p>
-    <p class="sub">Điểm lưu trong máy này. Nhớ sao lưu thỉnh thoảng.</p>
+<div class="app">
+  <header class="bar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">♠</div>
+      <div><h1>Sổ Điểm Bài</h1><p id="meta"></p></div>
+    </div>
+    <button type="button" class="chip" id="bkchip" aria-label="Gửi bản sao lưu"></button>
   </header>
 
-  <section class="card" aria-labelledby="h-entry">
-    <h2 class="vh" id="h-entry">Bảng điểm và ghi ván mới</h2>
-    <form id="entry" novalidate>
-      <div class="scores" id="scores"></div>
-      <div class="sumline" style="margin-top:14px"><span>Tổng điểm của ván này <em id="sumhint" style="font-style:normal;color:var(--neg)"></em></span><b id="sumv">0</b></div>
-      <div class="actions" style="margin-top:14px">
-        <button type="button" class="ghost" id="balance">Bù cho tổng bằng 0</button>
-        <button type="submit" class="primary">Lưu ván</button>
+  <form id="entry" novalidate>
+    <div class="board" id="board"></div>
+    <div class="act" style="margin-top:8px">
+      <div class="sum" id="sumbox" aria-live="polite">
+        <small id="sumlabel">Tổng ván mới</small>
+        <b id="sumv" class="num">0</b>
       </div>
-      <p class="hint">Mẹo: nhập điểm 3 người, để trống người còn lại rồi bấm “Bù cho tổng bằng 0” — app tự điền cho người đó để tổng 4 người bằng 0.</p>
-      <p id="msg" role="status" aria-live="polite"></p>
-    </form>
-  </section>
+      <button type="button" class="btn soft" id="balance">Bù</button>
+      <button type="submit" class="btn primary" id="saveRound">Lưu ván</button>
+    </div>
+  </form>
 
-  <section class="card" aria-labelledby="h-hist">
-    <h2 id="h-hist">Các ván đã chơi</h2>
+  <nav class="seg" role="tablist" aria-label="Mục">
+    <button type="button" role="tab" id="t-hist" data-tab="hist" aria-selected="true">Ván đã chơi</button>
+    <button type="button" role="tab" id="t-past" data-tab="past" aria-selected="false">Các buổi</button>
+    <button type="button" role="tab" id="t-set" data-tab="set" aria-selected="false">Cài đặt</button>
+  </nav>
+
+  <section class="panel" id="p-hist" role="tabpanel" aria-labelledby="t-hist">
     <div id="history"></div>
+    <button type="button" class="btn soft block" id="endSession">Kết thúc buổi</button>
   </section>
 
-  <section class="card">
-    <details id="settings">
-      <summary>Người chơi và cài đặt</summary>
-      <div class="set">
-        <p class="hint" style="margin:0">Sửa tên trong ô bên dưới, hoặc bấm thẳng vào tên trên bảng điểm.</p>
-        <div class="plist" id="plist"></div>
-        <p class="hint" id="nmsg" role="status" aria-live="polite" style="margin:0"></p>
-        <button type="button" id="addPlayer">Thêm người chơi</button>
-        <button type="button" id="clearRounds">Xóa hết các ván</button>
-        <div class="backup">
-          <strong>Sao lưu điểm</strong>
-          <p>Chép bản sao lưu rồi cất vào ghi chú. Nếu mất điểm, dán lại vào ô bên dưới để khôi phục.</p>
-          <button type="button" id="copyBackup">Sao chép bản sao lưu</button>
-          <textarea id="backupBox" rows="3" placeholder="Dán bản sao lưu vào đây rồi bấm Khôi phục" aria-label="Bản sao lưu"></textarea>
-          <button type="button" id="restoreBackup">Khôi phục từ bản sao lưu</button>
-          <p id="bmsg" role="status" aria-live="polite"></p>
-        </div>
-      </div>
-    </details>
+  <section class="panel" id="p-past" role="tabpanel" aria-labelledby="t-past" hidden>
+    <div id="past"></div>
   </section>
-</main>
+
+  <section class="panel" id="p-set" role="tabpanel" aria-labelledby="t-set" hidden>
+    <div class="group">
+      <h2>Người chơi</h2>
+      <div class="plist" id="plist"></div>
+      <p class="note" id="nmsg" role="status" aria-live="polite" hidden></p>
+      <button type="button" class="btn soft" id="addPlayer">+ Thêm người chơi</button>
+    </div>
+    <div class="group">
+      <h2>Âm thanh</h2>
+      <label class="sw"><span>Tiếng báo khi lưu ván</span><input type="checkbox" id="optSound"><i aria-hidden="true"></i></label>
+      <label class="sw"><span>Đọc tên người bét sau mỗi ván</span><input type="checkbox" id="optVoice"><i aria-hidden="true"></i></label>
+      <button type="button" class="btn soft" id="testVoice">Nghe thử</button>
+      <p class="note" id="vmsg" role="status" aria-live="polite"></p>
+    </div>
+    <div class="group">
+      <h2>Sao lưu</h2>
+      <p>Điểm chỉ nằm trong máy này — thỉnh thoảng gửi bản sao lưu qua Zalo hay Ghi chú để cất.</p>
+      <div class="row">
+        <button type="button" class="btn primary" id="shareBackup">Gửi bản sao lưu</button>
+        <button type="button" class="btn" id="copyBackup">Sao chép</button>
+      </div>
+      <p class="note" id="bmsg" role="status" aria-live="polite"></p>
+      <details>
+        <summary>Khôi phục từ bản sao lưu</summary>
+        <div class="group" style="padding-top:6px">
+          <textarea id="backupBox" rows="3" placeholder="Dán bản sao lưu vào đây" aria-label="Bản sao lưu"></textarea>
+          <button type="button" class="btn" id="restoreBackup">Khôi phục</button>
+        </div>
+      </details>
+    </div>
+    <div class="group">
+      <h2>Khác</h2>
+      <button type="button" class="btn danger" id="clearRounds">Xóa hết các ván của buổi này</button>
+    </div>
+  </section>
+</div>
+
+<div class="toast" id="undo" role="status" aria-live="polite" hidden>
+  <span id="undoText"></span>
+  <button type="button" id="undoBtn">Hoàn tác</button>
+</div>
 
 <script>
 /* Lần đầu mở: chỉ có tên người chơi, chưa có ván nào. */
 var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long"},{"id":"sts26w","name":"Thơ"},{"id":"5hr512","name":"Huyền"},{"id":"myv0bo","name":"Vy"}],"rounds":[]};
 
 (function () {
-  var KEY = 'so-diem-bai-v1', MAXP = 8, MINP = 2;
+  var KEY = 'so-diem-bai-v1', TABKEY = 'so-diem-bai-tab', MAXP = 8, MINP = 2;
+  var COLORS = ['#2F6FED', '#E5484D', '#12A594', '#F2994A', '#8E4EC6', '#0EA5E9', '#D6409F', '#B08A00'];
   var $ = function (id) { return document.getElementById(id); };
   var state;
 
@@ -167,15 +277,25 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
   function signed(n) { return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'; }
   function plain(n) { return n < 0 ? '−' + Math.abs(n) : String(n); }
   function cls(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero'; }
+  function clone(x) { return JSON.parse(JSON.stringify(x)); }
+  function pad(n) { return (n < 10 ? '0' : '') + n; }
+  function fmtDate(t) { var d = new Date(t); return pad(d.getDate()) + '/' + pad(d.getMonth() + 1) + '/' + d.getFullYear() + ' · ' + pad(d.getHours()) + ':' + pad(d.getMinutes()); }
+  function colorOf(i) { return COLORS[i % COLORS.length]; }
+  function inputs() { return Array.prototype.slice.call(document.querySelectorAll('#board input')); }
+  function playerById(id) { return state.players.filter(function (x) { return x.id === id; })[0]; }
 
   function load() {
     try {
       var s = JSON.parse(localStorage.getItem(KEY));
-      if (s && Array.isArray(s.players) && Array.isArray(s.rounds)) return s;
+      if (s && Array.isArray(s.players) && Array.isArray(s.rounds)) {
+        if (!Array.isArray(s.sessions)) s.sessions = [];
+        return s;
+      }
     } catch (e) {}
-    return JSON.parse(JSON.stringify(INITIAL));
+    var init = clone(INITIAL); init.sessions = [];
+    return init;
   }
-  function save() { state.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+  function save() { state.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} renderBackup(); }
 
   function totals() {
     var t = {};
@@ -186,24 +306,118 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     return t;
   }
 
-  function renderScores() {
+  /* ----- Nút sao lưu trên cùng: chạm là gửi luôn ----- */
+  function renderBackup() {
+    var el = $('bkchip'); if (!el) return;
+    var hasData = state.rounds.length > 0 || state.sessions.length > 0;
+    var t = state.lastBackupAt, text, warn = false;
+    if (!t) { text = hasData ? 'Chưa sao lưu' : 'Sao lưu'; warn = hasData; }
+    else {
+      var start = new Date(); start.setHours(0, 0, 0, 0);
+      var days = Math.max(0, Math.ceil((start.getTime() - t) / 86400000));
+      warn = days >= 7 && hasData;
+      text = warn ? 'Sao lưu: ' + days + ' ngày trước' : 'Đã sao lưu ✓';
+    }
+    el.textContent = text;
+    el.className = 'chip' + (warn ? ' warn' : '');
+  }
+
+  /* ----- Hoàn tác ----- */
+  var undoSnap = null, undoTimer = null;
+  function hideUndo() { $('undo').hidden = true; undoSnap = null; clearTimeout(undoTimer); }
+  function undoable(label, fn) {
+    var snap = JSON.stringify(state);
+    fn();
+    undoSnap = snap;
+    $('undoText').textContent = label;
+    $('undo').hidden = false;
+    clearTimeout(undoTimer);
+    undoTimer = setTimeout(hideUndo, 8000);
+  }
+
+  /* ----- Âm thanh (tự tạo tiếng, không cần file) ----- */
+  var actx = null;
+  function soundOn() { return state.sound !== false; }
+  function voiceOn() { return state.voice !== false; }
+  function ctx() {
+    try {
+      if (!actx) { var AC = window.AudioContext || window.webkitAudioContext; if (!AC) return null; actx = new AC(); }
+      if (actx.state === 'suspended') actx.resume();
+      return actx;
+    } catch (e) { return null; }
+  }
+  function tone(freq, start, dur, type, vol) {
+    var c = ctx(); if (!c) return;
+    var t0 = c.currentTime + start;
+    var o = c.createOscillator(), g = c.createGain();
+    o.type = type || 'sine'; o.frequency.setValueAtTime(freq, t0);
+    g.gain.setValueAtTime(0.0001, t0);
+    g.gain.exponentialRampToValueAtTime(vol || 0.25, t0 + 0.01);
+    g.gain.exponentialRampToValueAtTime(0.0001, t0 + dur);
+    o.connect(g); g.connect(c.destination);
+    o.start(t0); o.stop(t0 + dur + 0.02);
+  }
+  function sTing() { if (!soundOn()) return; tone(1568, 0, 0.6, 'sine', 0.28); tone(3136, 0, 0.35, 'sine', 0.06); }
+  function sErr() { if (!soundOn()) return; tone(196, 0, 0.12, 'triangle', 0.3); tone(147, 0.13, 0.22, 'triangle', 0.3); }
+  function sTap() { if (!soundOn()) return; tone(1100, 0, 0.05, 'sine', 0.15); }
+
+  /* ----- Đọc tên người bét (giọng tiếng Việt có sẵn trong máy) ----- */
+  var viVoice = null;
+  function findVoice() {
+    try {
+      var vs = window.speechSynthesis ? speechSynthesis.getVoices() : [];
+      viVoice = vs.filter(function (v) { return /^vi/i.test(v.lang); })[0] || null;
+    } catch (e) { viVoice = null; }
+    return viVoice;
+  }
+  if (window.speechSynthesis) {
+    findVoice();
+    try { speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {}
+  }
+  function speak(text) {
+    if (!window.speechSynthesis || !(viVoice || findVoice())) return false;
+    try {
+      speechSynthesis.cancel();
+      var u = new SpeechSynthesisUtterance(text);
+      u.voice = viVoice; u.lang = viVoice.lang; u.rate = 1; u.pitch = 1;
+      speechSynthesis.speak(u);
+      return true;
+    } catch (e) { return false; }
+  }
+  function lastPlaceText() {
+    if (!state.rounds.length) return '';
+    var t = totals(), low = null;
+    state.players.forEach(function (p) { if (low === null || t[p.id] < low) low = t[p.id]; });
+    var losers = state.players.filter(function (p) { return t[p.id] === low; });
+    if (losers.length === state.players.length) return 'Mọi người đang bằng điểm';
+    var names = losers.map(function (p) { return p.name; });
+    var joined = names.length > 1 ? names.slice(0, -1).join(', ') + ' và ' + names[names.length - 1] : names[0];
+    return joined + ' đang bét';
+  }
+
+  /* ----- 4 cột điểm ----- */
+  function renderBoard() {
     var t = totals();
     var last = state.rounds[state.rounds.length - 1];
-    var colors = ['#2563EB', '#DC2626', '#059669', '#D97706', '#7C3AED', '#0891B2', '#DB2777', '#CA8A04'];
-    $('scores').innerHTML = state.players.map(function (p, i) {
+    var n = state.players.length;
+    $('board').style.setProperty('--cols', n <= 4 ? n : Math.ceil(n / 2));
+    $('board').innerHTML = state.players.map(function (p, i) {
       var d = last ? (Number(last.scores[p.id]) || 0) : null;
-      return '<article class="score">' +
-        '<div class="shead" data-rename="' + p.id + '" role="button" aria-label="Đổi tên ' + esc(p.name) + '" style="cursor:pointer;background:' + colors[i % colors.length] + '">' +
-        '<div class="sname">' + esc(p.name) + '</div></div>' +
-        '<div class="snum ' + cls(t[p.id]) + '">' + plain(t[p.id]) + '</div>' +
-        '<div class="sdelta ' + (d !== null ? cls(d) : 'zero') + '">' + (d !== null ? signed(d) : '·') + '</div>' +
-        '<input type="text" id="in-' + p.id + '" data-pid="' + p.id + '" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Điểm ván mới của ' + esc(p.name) + '">' +
-        '<button type="button" class="sign" data-sign="' + p.id + '" aria-label="Đổi dấu cộng trừ">±</button>' +
+      return '<article class="pc" style="--pc:' + colorOf(i) + '">' +
+        '<div class="pc-top">' +
+          '<button type="button" class="pname" data-rename="' + p.id + '" aria-label="Đổi tên ' + esc(p.name) + '">' + esc(p.name) + '</button>' +
+          '<div class="ptotal num ' + cls(t[p.id]) + '">' + plain(t[p.id]) + '</div>' +
+          '<div class="pdelta num ' + (d !== null ? cls(d) : 'zero') + '">' + (d !== null ? signed(d) : '—') + '</div>' +
+        '</div>' +
+        '<div class="pc-in" id="box-' + p.id + '">' +
+          '<input type="text" id="in-' + p.id + '" data-pid="' + p.id + '" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Điểm ván mới của ' + esc(p.name) + '">' +
+          '<button type="button" class="sign" data-sign="' + p.id + '" aria-label="Đổi dấu cộng trừ cho ' + esc(p.name) + '">±</button>' +
+        '</div>' +
         '</article>';
     }).join('');
     var dr = state.draft || {};
     Object.keys(dr).forEach(function (id) { var inp = $('in-' + id); if (inp) inp.value = dr[id]; });
-    $('meta').textContent = state.rounds.length + ' ván · ' + state.players.length + ' người chơi';
+    $('meta').textContent = 'Buổi ' + (state.sessions.length + 1) + ' · ' + state.rounds.length + ' ván';
     updateSum();
   }
 
@@ -213,21 +427,58 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     var n = Number(raw);
     return isNaN(n) ? NaN : n;
   }
-  function updateSum() {
+  function currentSum() {
     var s = 0;
-    Array.prototype.forEach.call(document.querySelectorAll('#scores input'), function (i) {
-      var v = parseVal(i.value); if (!isNaN(v)) s += v;
+    inputs().forEach(function (i) { var v = parseVal(i.value); if (!isNaN(v)) s += v; });
+    return num(s);
+  }
+  /* Người được bù: đúng 1 ô đang trống. */
+  function balanceTarget() {
+    var empty = inputs().filter(function (i) { return i.value.trim() === ''; });
+    return empty.length === 1 ? empty[0] : null;
+  }
+  var flash = null, flashTimer = null;
+  function setFlash(text, kind) {
+    flash = text ? { text: text, kind: kind } : null;
+    if (text && kind === 'err') sErr();
+    clearTimeout(flashTimer);
+    if (text) flashTimer = setTimeout(function () { flash = null; updateSum(); }, kind === 'done' ? 2000 : 3500);
+    updateSum();
+  }
+  function updateSum() {
+    var s = currentSum();
+    var box = $('sumbox'), v = $('sumv'), lab = $('sumlabel');
+    inputs().forEach(function (i) {
+      var neg = parseVal(i.value) < 0;
+      i.parentNode.classList.toggle('minus', neg);
+      var b = i.parentNode.querySelector('.sign'); if (b) b.textContent = neg ? '−' : '±';
     });
-    s = num(s);
-    var el = $('sumv'); el.textContent = signed(s); el.className = cls(s);
-    $('sumhint').textContent = s === 0 ? '' : '(cần bằng 0 mới lưu được)';
-    if (s === 0 && $('msg').className === 'err') say('', false);
+    var anyTyped = inputs().some(function (i) { return i.value.trim() !== ''; });
+    if (flash) {
+      box.className = 'sum ' + flash.kind; lab.textContent = flash.kind === 'done' ? 'Xong' : 'Chưa lưu được'; v.textContent = flash.text;
+    } else if (s === 0) {
+      box.className = 'sum' + (anyTyped ? ' ok' : ''); lab.textContent = 'Tổng ván mới'; v.textContent = anyTyped ? '0 ✓' : '0';
+    } else {
+      box.className = 'sum off'; lab.textContent = 'Tổng ván mới'; v.textContent = 'Lệch ' + signed(s);
+    }
+    $('saveRound').classList.toggle('dim', s !== 0 || !anyTyped);
+    var tg = balanceTarget(), bb = $('balance');
+    if (tg) {
+      var p = playerById(tg.dataset.pid);
+      bb.textContent = 'Bù ' + (s === 0 ? '0' : plain(num(-s))) + ' cho ' + (p ? p.name : '');
+      bb.disabled = false;
+    } else {
+      bb.textContent = 'Bù'; bb.disabled = !anyTyped;
+    }
   }
 
-  var histPage = 0;
+  /* ----- Ván đã chơi ----- */
+  var histPage = 0, selRound = null;
   function renderHistory() {
+    $('endSession').hidden = !state.rounds.length;
     if (!state.rounds.length) {
-      $('history').innerHTML = '<p class="empty">Chưa có ván nào. Nhập điểm ở trên rồi bấm Lưu ván.</p>';
+      selRound = null;
+      $('history').innerHTML = '<p class="empty">Chưa có ván nào trong buổi này.<br>Nhập điểm ở trên rồi bấm <b>Lưu ván</b>.</p>';
       return;
     }
     var per = 10;
@@ -236,71 +487,152 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     if (histPage > pages - 1) histPage = pages - 1;
     if (histPage < 0) histPage = 0;
     var slice = all.slice(histPage * per, histPage * per + per);
-    var head = '<tr><th>Ván</th>' + state.players.map(function (p) { return '<th>' + esc(p.name) + '</th>'; }).join('') + '<th></th></tr>';
+    if (selRound && !state.rounds.some(function (r) { return r.id === selRound; })) selRound = null;
+    var head = '<tr><th>#</th>' + state.players.map(function (p) { return '<th>' + esc(p.name) + '</th>'; }).join('') + '</tr>';
     var rows = slice.map(function (o) {
-      return '<tr><td>' + o.n + '</td>' + state.players.map(function (p) {
+      return '<tr data-row="' + o.r.id + '"' + (o.r.id === selRound ? ' class="rowsel"' : '') + '><td>' + o.n + '</td>' + state.players.map(function (p) {
         var v = Number(o.r.scores[p.id]) || 0;
         return '<td class="v ' + cls(v) + '">' + signed(v) + '</td>';
-      }).join('') + '<td class="x"><button type="button" data-del="' + o.r.id + '" aria-label="Xóa ván ' + o.n + '">Xóa</button></td></tr>';
+      }).join('') + '</tr>';
     }).join('');
+    var bar = '';
+    if (selRound) {
+      var no = 0; state.rounds.forEach(function (r, i) { if (r.id === selRound) no = i + 1; });
+      bar = '<div class="rowbar"><span>Ván ' + no + '</span><span style="display:flex;gap:6px"><button type="button" class="mini" data-unsel>Bỏ chọn</button><button type="button" class="mini del" data-del="' + selRound + '">Xóa ván ' + no + '</button></span></div>';
+    } else {
+      bar = '<p class="hint">Chạm vào một ván để xóa.</p>';
+    }
     var pager = '';
     if (pages > 1) {
       pager = '<div class="pager">' +
-        '<button type="button" data-page="prev"' + (histPage === 0 ? ' disabled' : '') + '>← Mới hơn</button>' +
+        '<button type="button" class="mini" data-page="prev"' + (histPage === 0 ? ' disabled' : '') + '>← Mới hơn</button>' +
         '<span>Trang ' + (histPage + 1) + '/' + pages + '</span>' +
-        '<button type="button" data-page="next"' + (histPage >= pages - 1 ? ' disabled' : '') + '>Cũ hơn →</button>' +
+        '<button type="button" class="mini" data-page="next"' + (histPage >= pages - 1 ? ' disabled' : '') + '>Cũ hơn →</button>' +
         '</div>';
     }
-    $('history').innerHTML = '<div class="tablewrap"><table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' + pager;
+    $('history').innerHTML = '<div class="tablewrap"><table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' +
+      '<div style="margin-top:10px;display:flex;flex-direction:column;gap:10px">' + bar + pager + '</div>';
   }
 
+  /* ----- Các buổi trước ----- */
+  function renderPast() {
+    var list = state.sessions;
+    if (!list.length) {
+      $('past').innerHTML = '<p class="empty">Chưa có buổi nào được cất.<br>Chơi xong bấm <b>Kết thúc buổi</b> ở mục Ván đã chơi.</p>';
+      return;
+    }
+    $('past').innerHTML = list.map(function (s, idx) { return { s: s, n: idx + 1 }; }).reverse().map(function (o) {
+      var s = o.s;
+      var ps = s.players.map(function (p, i) { return { p: p, i: i }; })
+        .sort(function (a, b) { return (s.totals[b.p.id] || 0) - (s.totals[a.p.id] || 0); });
+      var best = ps.length ? (s.totals[ps[0].p.id] || 0) : 0;
+      var rank = ps.map(function (x, k) {
+        var v = s.totals[x.p.id] || 0;
+        return '<div><span class="n">' + (k + 1) + '</span><span class="dot" style="background:' + colorOf(x.i) + '"></span><span class="nm">' + esc(x.p.name) + (v === best && best > 0 ? '<span class="tag">Thắng</span>' : '') + '</span><b class="' + cls(v) + '">' + plain(v) + '</b></div>';
+      }).join('');
+      var head = '<tr><th>#</th>' + s.players.map(function (p) { return '<th>' + esc(p.name) + '</th>'; }).join('') + '</tr>';
+      var rows = s.rounds.map(function (r, i) {
+        return '<tr><td>' + (i + 1) + '</td>' + s.players.map(function (p) {
+          var v = Number(r.scores[p.id]) || 0;
+          return '<td class="v ' + cls(v) + '">' + signed(v) + '</td>';
+        }).join('') + '</tr>';
+      }).join('');
+      return '<div class="sess">' +
+        '<div class="sess-head"><div><b>Buổi ' + o.n + '</b><small>' + fmtDate(s.endedAt) + ' · ' + s.rounds.length + ' ván</small></div>' +
+        '<button type="button" class="mini" data-sdel="' + s.id + '">Xóa</button></div>' +
+        '<div class="rank">' + rank + '</div>' +
+        '<details><summary>Xem từng ván</summary><div class="tablewrap"><table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div></details>' +
+        '</div>';
+    }).join('');
+  }
+
+  /* ----- Cài đặt ----- */
   function renderSettings() {
-    $('plist').innerHTML = state.players.map(function (p) {
-      return '<div class="prow"><div class="field"><input type="text" maxlength="14" data-name="' + p.id + '" value="' + esc(p.name) + '" aria-label="Tên người chơi"></div>' +
-        '<button type="button" data-rm="' + p.id + '"' + (state.players.length <= MINP ? ' disabled' : '') + '>Bỏ</button></div>';
+    $('plist').innerHTML = state.players.map(function (p, i) {
+      return '<div class="prow"><span class="dot" style="background:' + colorOf(i) + '"></span>' +
+        '<input type="text" maxlength="14" data-name="' + p.id + '" value="' + esc(p.name) + '" aria-label="Tên người chơi ' + (i + 1) + '">' +
+        '<button type="button" class="mini" data-rm="' + p.id + '"' + (state.players.length <= MINP ? ' disabled' : '') + '>Bỏ</button></div>';
     }).join('');
     $('addPlayer').disabled = state.players.length >= MAXP;
+    $('optSound').checked = soundOn();
+    $('optVoice').checked = voiceOn();
   }
+  $('optSound').addEventListener('change', function () { state.sound = this.checked; save(); if (this.checked) sTing(); });
+  $('optVoice').addEventListener('change', function () { state.voice = this.checked; save(); });
+  $('testVoice').addEventListener('click', function () {
+    sTing();
+    var text = lastPlaceText() || 'Huyền đang bét';
+    var m = $('vmsg');
+    if (speak(text)) { m.textContent = 'Đang đọc: “' + text + '”. Không nghe thấy thì kiểm tra nút im lặng bên hông máy.'; m.className = 'note'; }
+    else { m.textContent = 'Máy này chưa có giọng đọc tiếng Việt nên không đọc tên được. Tiếng báo vẫn chạy bình thường.'; m.className = 'note err'; }
+  });
 
-  function renderAll() { renderScores(); renderHistory(); renderSettings(); }
+  function renderAll() { renderBoard(); renderHistory(); renderPast(); renderSettings(); renderBackup(); }
+
+  /* ----- Chuyển mục ----- */
+  function showTab(name) {
+    ['hist', 'past', 'set'].forEach(function (k) {
+      $('p-' + k).hidden = k !== name;
+      $('t-' + k).setAttribute('aria-selected', k === name ? 'true' : 'false');
+    });
+    try { localStorage.setItem(TABKEY, name); } catch (e) {}
+  }
+  document.querySelector('.seg').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-tab]'); if (b) showTab(b.dataset.tab);
+  });
 
   function arm(btn, label, done) {
-    if (btn.dataset.armed) { done(); return; }
-    var old = btn.textContent;
+    if (btn.dataset.armed) { delete btn.dataset.armed; btn.classList.remove('armed'); btn.textContent = btn.dataset.old || btn.textContent; done(); return; }
+    btn.dataset.old = btn.textContent;
     btn.dataset.armed = '1'; btn.textContent = label; btn.classList.add('armed');
     setTimeout(function () {
-      if (document.body.contains(btn)) { delete btn.dataset.armed; btn.textContent = old; btn.classList.remove('armed'); }
+      if (document.body.contains(btn) && btn.dataset.armed) { delete btn.dataset.armed; btn.textContent = btn.dataset.old; btn.classList.remove('armed'); }
     }, 3000);
   }
-  function say(text, isErr) { var m = $('msg'); m.textContent = text; m.className = isErr ? 'err' : ''; }
 
+  /* ----- Nhập điểm ----- */
   function saveDraft() {
     var d = {};
-    Array.prototype.forEach.call(document.querySelectorAll('#scores input'), function (i) { if (i.value !== '') d[i.dataset.pid] = i.value; });
+    inputs().forEach(function (i) { if (i.value !== '') d[i.dataset.pid] = i.value; });
     state.draft = d; save();
   }
-  $('scores').addEventListener('input', function () { updateSum(); saveDraft(); });
-  $('scores').addEventListener('click', function (e) {
-    var b = e.target.closest('[data-sign]'); if (!b) return;
-    var i = $('in-' + b.dataset.sign);
-    var v = i.value.trim().replace(/−/g, '-');
-    i.value = v.charAt(0) === '-' ? v.slice(1) : '-' + v;
-    i.focus(); updateSum(); saveDraft();
+  $('board').addEventListener('input', function () { if (flash && flash.kind === 'err') flash = null; updateSum(); saveDraft(); });
+  $('board').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sign]');
+    if (b) {
+      var i = $('in-' + b.dataset.sign);
+      var v = i.value.trim().replace(/−/g, '-');
+      i.value = v.charAt(0) === '-' ? v.slice(1) : '-' + v;
+      i.focus(); updateSum(); saveDraft();
+      return;
+    }
+    var h = e.target.closest('[data-rename]');
+    if (h) {
+      var p = playerById(h.dataset.rename);
+      if (!p) return;
+      var name = window.prompt('Tên mới cho ' + p.name + ':', p.name);
+      if (name === null) return;
+      name = name.trim().slice(0, 14);
+      if (!name || name === p.name) return;
+      p.name = name;
+      save(); renderAll();
+    }
   });
 
   $('balance').addEventListener('click', function () {
-    var inputs = Array.prototype.slice.call(document.querySelectorAll('#scores input'));
-    var target = null;
-    for (var k = inputs.length - 1; k >= 0; k--) { if (inputs[k].value.trim() === '') { target = inputs[k]; break; } }
-    if (!target) target = inputs[inputs.length - 1];
+    var target = balanceTarget();
+    if (!target) { setFlash('Để trống đúng 1 người rồi bấm Bù', 'err'); return; }
     var others = 0;
-    inputs.forEach(function (i) { if (i !== target) { var v = parseVal(i.value); if (!isNaN(v)) others += v; } });
+    inputs().forEach(function (i) { if (i !== target) { var v = parseVal(i.value); if (!isNaN(v)) others += v; } });
     target.value = String(num(-others));
-    updateSum(); saveDraft(); say('', false);
+    sTap();
+    flash = null; updateSum(); saveDraft();
   });
 
+  var saving = false;
   $('entry').addEventListener('submit', function (e) {
     e.preventDefault();
+    if (saving) return;
     var scores = {}, any = false, bad = null;
     state.players.forEach(function (p) {
       var raw = $('in-' + p.id).value;
@@ -309,73 +641,98 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
       if (String(raw).trim() !== '') any = true;
       scores[p.id] = num(v);
     });
-    if (bad) { say('Điểm của ' + bad + ' chưa phải là số.', true); return; }
-    if (!any) { say('Nhập điểm của ít nhất một người.', true); return; }
+    if (bad) { setFlash('Điểm của ' + bad + ' chưa phải số', 'err'); return; }
+    if (!any) { setFlash('Chưa nhập điểm ai', 'err'); return; }
     var total = 0;
     state.players.forEach(function (p) { total += scores[p.id]; });
     total = num(total);
-    if (total !== 0) {
-      say('Tổng điểm của ván là ' + signed(total) + ', phải bằng 0 mới lưu được. Kiểm tra lại điểm của từng người.', true);
-      return;
-    }
-    state.rounds.push({ id: uid(), scores: scores });
-    state.draft = {};
-    histPage = 0;
-    save(); renderAll();
-    say('Đã lưu ván ' + state.rounds.length + '.', false);
+    if (total !== 0) { setFlash('Còn lệch ' + signed(total) + ', phải bằng 0', 'err'); return; }
+    saving = true;
+    if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+    var no = state.rounds.length + 1;
+    undoable('Đã lưu ván ' + no, function () {
+      state.rounds.push({ id: uid(), scores: scores });
+      state.draft = {}; histPage = 0; selRound = null;
+      save(); renderAll();
+    });
+    setFlash('Đã lưu ván ' + no, 'done');
+    sTing();
+    if (voiceOn()) { var said = lastPlaceText(); if (said) speak(said); }
+    setTimeout(function () { saving = false; }, 400);
   });
 
+  /* ----- Ván đã chơi: chọn để xóa, trang, kết thúc buổi ----- */
   $('history').addEventListener('click', function (e) {
     var pg = e.target.closest('[data-page]');
     if (pg) { histPage += (pg.dataset.page === 'next' ? 1 : -1); renderHistory(); return; }
-    var b = e.target.closest('[data-del]'); if (!b) return;
-    arm(b, 'Xóa?', function () {
-      state.rounds = state.rounds.filter(function (r) { return r.id !== b.dataset.del; });
-      save(); renderScores(); renderHistory();
+    if (e.target.closest('[data-unsel]')) { selRound = null; renderHistory(); return; }
+    var b = e.target.closest('[data-del]');
+    if (b) {
+      var no = 0; state.rounds.forEach(function (r, i) { if (r.id === b.dataset.del) no = i + 1; });
+      undoable('Đã xóa ván ' + no, function () {
+        state.rounds = state.rounds.filter(function (r) { return r.id !== b.dataset.del; });
+        selRound = null; save(); renderAll();
+      });
+      return;
+    }
+    var tr = e.target.closest('[data-row]');
+    if (tr) { selRound = selRound === tr.dataset.row ? null : tr.dataset.row; renderHistory(); }
+  });
+
+  $('endSession').addEventListener('click', function () {
+    var b = $('endSession');
+    if (!state.rounds.length) return;
+    arm(b, 'Bấm lần nữa để kết thúc buổi', function () {
+      var no = state.sessions.length + 1;
+      undoable('Đã cất buổi ' + no + ' vào “Các buổi”', function () {
+        state.sessions.push({ id: uid(), endedAt: Date.now(), players: clone(state.players), rounds: clone(state.rounds), totals: totals() });
+        state.rounds = []; state.draft = {}; histPage = 0; selRound = null;
+        save(); renderAll();
+      });
     });
   });
 
+  $('past').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sdel]'); if (!b) return;
+    arm(b, 'Xóa?', function () {
+      undoable('Đã xóa một buổi', function () {
+        state.sessions = state.sessions.filter(function (s) { return s.id !== b.dataset.sdel; });
+        save(); renderAll();
+      });
+    });
+  });
+
+  $('undoBtn').addEventListener('click', function () {
+    if (!undoSnap) return;
+    var keepBk = state.lastBackupAt;
+    state = JSON.parse(undoSnap);
+    if (!Array.isArray(state.sessions)) state.sessions = [];
+    if (keepBk) state.lastBackupAt = keepBk;
+    flash = null; selRound = null;
+    hideUndo(); save(); renderAll();
+  });
+
+  /* ----- Người chơi ----- */
   function renameFrom(i, final) {
-    var p = state.players.filter(function (x) { return x.id === i.dataset.name; })[0];
+    var p = playerById(i.dataset.name);
     if (!p) return;
     var name = i.value.trim();
     if (!name) { if (!final) return; name = p.name; i.value = name; }
-    if (name !== p.name) {
-      p.name = name;
-      save(); renderScores(); renderHistory();
-    }
-    if (final) { var m = $('nmsg'); if (m) m.textContent = 'Đã lưu tên ' + name + '.'; }
+    if (name !== p.name) { p.name = name; save(); renderBoard(); renderHistory(); }
+    if (final) { var m = $('nmsg'); m.textContent = 'Đã lưu tên ' + name + '.'; m.className = 'note ok'; m.hidden = false; }
   }
-  $('plist').addEventListener('input', function (e) {
-    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, false);
-  });
-  $('plist').addEventListener('change', function (e) {
-    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, true);
-  });
-  $('plist').addEventListener('compositionend', function (e) {
-    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, false);
-  });
-  $('plist').addEventListener('blur', function (e) {
-    var i = e.target.closest('[data-name]'); if (i) renameFrom(i, true);
-  }, true);
-
-  /* Bấm vào tên trên ô điểm để đổi tên nhanh. */
-  $('scores').addEventListener('click', function (e) {
-    var h = e.target.closest('[data-rename]'); if (!h) return;
-    var p = state.players.filter(function (x) { return x.id === h.dataset.rename; })[0];
-    if (!p) return;
-    var name = window.prompt('Tên mới cho ' + p.name + ':', p.name);
-    if (name === null) return;
-    name = name.trim().slice(0, 14);
-    if (!name || name === p.name) return;
-    p.name = name;
-    save(); renderAll();
-  });
+  $('plist').addEventListener('input', function (e) { var i = e.target.closest('[data-name]'); if (i) renameFrom(i, false); });
+  $('plist').addEventListener('change', function (e) { var i = e.target.closest('[data-name]'); if (i) renameFrom(i, true); });
+  $('plist').addEventListener('compositionend', function (e) { var i = e.target.closest('[data-name]'); if (i) renameFrom(i, false); });
+  $('plist').addEventListener('blur', function (e) { var i = e.target.closest('[data-name]'); if (i) renameFrom(i, true); }, true);
   $('plist').addEventListener('click', function (e) {
     var b = e.target.closest('[data-rm]'); if (!b || b.disabled) return;
-    arm(b, 'Chắc chưa?', function () {
-      state.players = state.players.filter(function (p) { return p.id !== b.dataset.rm; });
-      save(); renderAll();
+    arm(b, 'Bỏ?', function () {
+      var p = playerById(b.dataset.rm);
+      undoable('Đã bỏ ' + (p ? p.name : 'người chơi'), function () {
+        state.players = state.players.filter(function (x) { return x.id !== b.dataset.rm; });
+        save(); renderAll();
+      });
     });
   });
   $('addPlayer').addEventListener('click', function () {
@@ -386,46 +743,79 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
   $('clearRounds').addEventListener('click', function () {
     var b = $('clearRounds');
     arm(b, 'Bấm lần nữa để xóa hết', function () {
-      state.rounds = []; save(); renderAll();
-      delete b.dataset.armed; b.classList.remove('armed'); b.textContent = 'Xóa hết các ván';
+      undoable('Đã xóa hết các ván', function () {
+        state.rounds = []; state.draft = {}; selRound = null; save(); renderAll();
+      });
     });
   });
 
-  function bsay(t, err) { var m = $('bmsg'); m.textContent = t; m.className = err ? 'err' : ''; }
-  $('copyBackup').addEventListener('click', function () {
+  /* ----- Sao lưu & khôi phục ----- */
+  function bsay(t, kind) { var m = $('bmsg'); m.textContent = t; m.className = 'note' + (kind ? ' ' + kind : ''); }
+  function backupText() {
+    return JSON.stringify({ v: 2, players: state.players, rounds: state.rounds, sessions: state.sessions, lowWins: !!state.lowWins });
+  }
+  function markBackup() { state.lastBackupAt = Date.now(); save(); }
+  function copyBackup(msgOk) {
     var box = $('backupBox');
-    var text = JSON.stringify({ v: 1, players: state.players, rounds: state.rounds, lowWins: !!state.lowWins });
-    box.value = text;
+    var text = backupText();
     function fallback() {
+      showTab('set');
+      box.value = text;
+      box.closest('details').open = true;
       box.focus(); box.select();
-      bsay('Chưa tự chép được. Hãy giữ vào ô bên dưới, chọn Sao chép rồi dán vào ghi chú để cất.', true);
+      bsay('Chưa tự chép được. Giữ vào ô bên dưới, chọn Sao chép rồi dán vào ghi chú để cất.', 'err');
     }
     try {
       navigator.clipboard.writeText(text).then(function () {
-        bsay('Đã chép. Dán vào ghi chú hay tin nhắn để cất.', false);
+        markBackup();
+        bsay(msgOk || 'Đã chép. Dán vào ghi chú hay tin nhắn để cất.', 'ok');
       }, fallback);
     } catch (e) { fallback(); }
-  });
+  }
+  function shareBackup() {
+    var text = backupText();
+    if (navigator.share) {
+      navigator.share({ title: 'Sổ Điểm Bài – sao lưu ' + fmtDate(Date.now()), text: text }).then(function () {
+        markBackup(); bsay('Đã gửi bản sao lưu.', 'ok');
+      }, function (err) {
+        if (err && err.name === 'AbortError') return;
+        copyBackup('Chưa gửi được nên đã chép sẵn. Dán vào ghi chú hay tin nhắn để cất.');
+      });
+    } else {
+      copyBackup('Máy này không có nút chia sẻ nên đã chép sẵn. Dán vào ghi chú hay tin nhắn để cất.');
+    }
+  }
+  $('copyBackup').addEventListener('click', function () { copyBackup(); });
+  $('shareBackup').addEventListener('click', shareBackup);
+  $('bkchip').addEventListener('click', shareBackup);
   $('restoreBackup').addEventListener('click', function () {
     var data;
     try { data = JSON.parse($('backupBox').value); } catch (e) { data = null; }
     var ok = data && Array.isArray(data.players) && Array.isArray(data.rounds) &&
       data.players.length >= MINP && data.players.length <= MAXP &&
       data.players.every(function (p) { return p && typeof p.id === 'string' && typeof p.name === 'string'; }) &&
-      data.rounds.every(function (r) { return r && typeof r.id === 'string' && r.scores && typeof r.scores === 'object'; });
-    if (!ok) { bsay('Đoạn chữ này không phải bản sao lưu hợp lệ.', true); return; }
+      data.rounds.every(function (r) { return r && typeof r.id === 'string' && r.scores && typeof r.scores === 'object'; }) &&
+      (data.sessions === undefined || (Array.isArray(data.sessions) && data.sessions.every(function (s) {
+        return s && typeof s.id === 'string' && Array.isArray(s.players) && Array.isArray(s.rounds) && s.totals && typeof s.totals === 'object';
+      })));
+    if (!ok) { bsay('Đoạn chữ này không phải bản sao lưu hợp lệ.', 'err'); return; }
     var b = $('restoreBackup');
     arm(b, 'Sẽ thay toàn bộ điểm hiện tại. Bấm lần nữa', function () {
-      state = { players: data.players, rounds: data.rounds, lowWins: !!data.lowWins, draft: {} };
-      save(); renderAll();
+      undoable('Đã khôi phục từ bản sao lưu', function () {
+        var keepBk = state.lastBackupAt;
+        state = { players: data.players, rounds: data.rounds, sessions: data.sessions || [], lowWins: !!data.lowWins, draft: {}, lastBackupAt: keepBk, sound: state.sound, voice: state.voice };
+        selRound = null; save(); renderAll();
+      });
       $('backupBox').value = '';
-      delete b.dataset.armed; b.classList.remove('armed'); b.textContent = 'Khôi phục từ bản sao lưu';
-      bsay('Đã khôi phục ' + state.rounds.length + ' ván.', false);
+      bsay('Đã khôi phục ' + state.rounds.length + ' ván' + (state.sessions.length ? ' và ' + state.sessions.length + ' buổi trước' : '') + '.', 'ok');
     });
   });
 
   state = load();
   renderAll();
+  var tab = 'hist';
+  try { tab = localStorage.getItem(TABKEY) || 'hist'; } catch (e) {}
+  showTab(['hist', 'past', 'set'].indexOf(tab) >= 0 ? tab : 'hist');
 
   /* Cất trang vào máy (sw.js) để mất mạng vẫn mở được. */
   if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
