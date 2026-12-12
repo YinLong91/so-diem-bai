@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="vi" data-theme="dark">
+<html lang="vi">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
@@ -13,27 +13,15 @@
 <style>
 /* Bố cục: tiêu đề gọn → 4 cột điểm (tổng + ô nhập ván mới) → NGAY DƯỚI là Tổng ván · Bù · Lưu ván
    (để khi bàn phím iPhone bật lên vẫn thấy nút Lưu) → 3 mục: Ván đã chơi / Các buổi / Cài đặt. */
+/* App luôn dùng nền tối. */
 :root {
-  --bg: #F4F5F2; --surface: #FFFFFF; --surface-2: #EEF0EC; --ink: #17201B; --muted: #56605A;
-  --line: #E3E6E1; --accent: #176B4D; --accent-ink: #FFFFFF; --pos: #138A55; --neg: #D1393A;
-  --warn: #C26A00; --warn-soft: #FDF1E2; --neg-soft: #FCEBEB; --lead: #C98A12;
-  --shadow: 0 1px 2px rgba(20,30,25,.05), 0 3px 12px rgba(20,30,25,.05);
+  --bg: #0D1210; --surface: #161D1A; --surface-2: #1F2824; --ink: #EDF2EF; --muted: #A3AEA8;
+  --line: #29332E; --accent: #3DBE8B; --accent-ink: #062016; --pos: #4CD69A; --neg: #FF7A72;
+  --warn: #FFAE4D; --warn-soft: #2E2312; --neg-soft: #3A1E1D; --lead: #F0B43C;
   --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, sans-serif;
   --font-num: -apple-system, BlinkMacSystemFont, "SF Pro Rounded", "SF Pro Display", "Segoe UI", Roboto, sans-serif;
   --radius: 14px;
-  color-scheme: light;
-}
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --bg: #0D1210; --surface: #161D1A; --surface-2: #1F2824; --ink: #EDF2EF; --muted: #A3AEA8;
-    --line: #29332E; --accent: #3DBE8B; --accent-ink: #062016; --pos: #4CD69A; --neg: #FF7A72;
-    --warn: #FFAE4D; --warn-soft: #2E2312; --neg-soft: #3A1E1D; --lead: #F0B43C; --shadow: none; color-scheme: dark;
-  }
-}
-:root[data-theme="dark"] {
-  --bg: #0D1210; --surface: #161D1A; --surface-2: #1F2824; --ink: #EDF2EF; --muted: #A3AEA8;
-  --line: #29332E; --accent: #3DBE8B; --accent-ink: #062016; --pos: #4CD69A; --neg: #FF7A72;
-  --warn: #FFAE4D; --warn-soft: #2E2312; --neg-soft: #3A1E1D; --lead: #F0B43C; --shadow: none; color-scheme: dark;
+  color-scheme: dark;
 }
 * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 [hidden] { display: none !important; }
@@ -63,10 +51,10 @@ input, textarea { font: inherit; -webkit-appearance: none; }
 
 /* 4 cột điểm */
 .board { display: grid; grid-template-columns: repeat(var(--cols, 4), minmax(0, 1fr)); gap: 8px; }
-.pc { background: var(--surface); border-radius: var(--radius); box-shadow: var(--shadow); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; min-width: 0; position: relative; }
+.pc { background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); overflow: hidden; display: flex; flex-direction: column; min-width: 0; position: relative; }
 .pc::before { content: ""; display: block; height: 4px; background: var(--pc); }
 .pc-top { padding: 8px 4px 8px; text-align: center; display: flex; flex-direction: column; align-items: center; gap: 1px; }
-.pname { border: none; background: none; padding: 2px 4px 4px; font-weight: 700; font-size: 1.15rem; line-height: 1.2; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; border-radius: 6px; }
+.pname { border: none; background: none; padding: 2px 3px 4px; font-weight: 700; font-size: 1.15rem; line-height: 1.15; width: 100%; text-align: center; white-space: normal; word-break: keep-all; overflow-wrap: normal; border-radius: 6px; min-height: 1.6em; display: flex; align-items: center; justify-content: center; }
 .uline { position: relative; display: block; width: 96%; height: 10px; margin: -2px auto 2px; }
 .uline::before { content: ""; position: absolute; left: 10%; right: 10%; top: 2px; height: 6px; border-radius: 50%;
   background: radial-gradient(ellipse at center, rgba(232,200,120,.25) 0%, rgba(232,200,120,0) 70%); }
@@ -88,8 +76,8 @@ input, textarea { font: inherit; -webkit-appearance: none; }
 
 /* Hàng Tổng · Bù · Lưu ván — ngay dưới cột điểm */
 .act { display: flex; align-items: stretch; gap: 8px; }
-.sum { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.15; padding: 0 12px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
-.sum small { font-size: 0.72rem; color: var(--muted); font-weight: 600; }
+.sum { flex: 1 1 0; min-width: 0; display: flex; flex-direction: column; justify-content: center; line-height: 1.15; padding: 0 10px; border-radius: 12px; background: var(--surface); border: 1px solid var(--line); }
+.sum small { font-size: 0.72rem; color: var(--muted); font-weight: 600; white-space: nowrap; }
 .sum b { font-family: var(--font-num); font-size: 1.15rem; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .sum.ok b { color: var(--pos); }
 .sum.off { background: var(--warn-soft); border-color: var(--warn); }
@@ -98,15 +86,15 @@ input, textarea { font: inherit; -webkit-appearance: none; }
 .sum.err b { color: var(--neg); font-size: 0.95rem; }
 .sum.done b { color: var(--pos); font-size: 0.95rem; }
 .act .btn { min-height: 54px; }
-#balance { padding: 0 12px; max-width: 42%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-size: 0.9rem; }
-#saveRound { padding: 0 20px; }
+#balance { flex: 1 1 0; min-width: 0; padding: 4px 8px; line-height: 1.15; font-size: 1.1rem; font-weight: 700; }
+#saveRound { padding: 0 20px; font-size: 1.2rem; font-weight: 700; white-space: nowrap; }
 #saveRound.dim { opacity: .45; }
 
 /* 3 mục */
 .seg { display: grid; grid-template-columns: repeat(3, 1fr); background: var(--surface-2); border-radius: 12px; padding: 3px; gap: 3px; margin-top: 4px; }
 .seg button { border: none; background: transparent; border-radius: 9px; min-height: 40px; font-size: 0.9rem; font-weight: 600; color: var(--muted); padding: 0 4px; white-space: nowrap; }
 .seg button[aria-selected="true"] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px rgba(0,0,0,.1); }
-.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); padding: 14px; display: flex; flex-direction: column; gap: 12px; }
 .panel h2 { margin: 0; font-size: 0.78rem; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); }
 .empty { margin: 4px 0; color: var(--muted); font-size: 0.95rem; text-align: center; padding: 14px 8px; }
 
@@ -186,7 +174,8 @@ textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); co
 .toast span { flex: 1 1 auto; min-width: 0; font-size: 0.92rem; }
 .toast button { border: none; background: var(--bg); color: var(--ink); border-radius: 8px; min-height: 40px; padding: 0 14px; font-weight: 700; flex: 0 0 auto; }
 
-@media (max-width: 360px) { .ptotal { font-size: 1.7rem; } .pname { font-size: 1rem; } #balance { font-size: 0.82rem; } }
+.pc-in.bad input { color: var(--warn); box-shadow: inset 0 0 0 2px var(--warn); }
+@media (max-width: 360px) { .ptotal { font-size: 1.7rem; } .pname { font-size: 1rem; } #balance { font-size: 0.95rem; } #saveRound { font-size: 1.05rem; padding: 0 14px; } }
 @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
 </style>
 </head>
@@ -204,7 +193,7 @@ textarea { width: 100%; border: 1px solid var(--line); background: var(--bg); co
     <div class="board" id="board"></div>
     <div class="act" style="margin-top:8px">
       <div class="sum" id="sumbox" aria-live="polite">
-        <small id="sumlabel">Tổng ván mới</small>
+        <small id="sumlabel">Tổng ván</small>
         <b id="sumv" class="num">0</b>
       </div>
       <button type="button" class="btn soft" id="balance">Bù</button>
@@ -422,7 +411,7 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
           '<div class="ptotal num ' + cls(t[p.id]) + '">' + plain(t[p.id]) + '</div>' +
           '<div class="pdelta num ' + (d !== null ? cls(d) : 'zero') + '">' + (d !== null ? signed(d) : '—') + '</div>' +
         '</div>' +
-        '<div class="pc-in" id="box-' + p.id + '">' +
+        '<div class="pc-in">' +
           '<input type="text" id="in-' + p.id + '" data-pid="' + p.id + '" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Điểm ván mới của ' + esc(p.name) + '">' +
           '<button type="button" class="sign" data-sign="' + p.id + '" aria-label="Đổi dấu cộng trừ cho ' + esc(p.name) + '">±</button>' +
         '</div>' +
@@ -431,8 +420,40 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     var dr = state.draft || {};
     Object.keys(dr).forEach(function (id) { var inp = $('in-' + id); if (inp) inp.value = dr[id]; });
     $('meta').textContent = 'Buổi ' + (state.sessions.length + 1) + ' · ' + state.rounds.length + ' ván';
+    fitNames();
     updateSum();
   }
+
+  /* Tên 2 từ thì tự xuống dòng; từ nào quá dài so với ô thì thu nhỏ chữ cho vừa. */
+  function fitNames() {
+    Array.prototype.forEach.call(document.querySelectorAll('#board .pname'), function (b) {
+      b.style.fontSize = '';
+      var size = parseFloat(getComputedStyle(b).fontSize), min = 7;
+      var avail = b.clientWidth - 6;
+      if (avail <= 0) return;
+      var span = b.querySelector('.nm-w');
+      if (!span) { span = document.createElement('span'); span.className = 'nm-w'; span.textContent = b.textContent; b.textContent = ''; b.appendChild(span); }
+      var words = span.textContent.split(/\s+/);
+      var probe = document.createElement('span');
+      probe.style.cssText = 'position:absolute;visibility:hidden;white-space:nowrap;font-weight:700;font-family:inherit';
+      b.appendChild(probe);
+      function widest() {
+        var w = 0;
+        words.forEach(function (x) { probe.textContent = x; w = Math.max(w, probe.offsetWidth); });
+        return w;
+      }
+      probe.style.fontSize = size + 'px';
+      while (size > min && widest() > avail) { size -= 0.5; probe.style.fontSize = size + 'px'; }
+      b.removeChild(probe);
+      b.style.fontSize = size + 'px';
+    });
+    /* Có tên nào 2 dòng thì mọi ô tên cao bằng nhau để điểm thẳng hàng. */
+    var names = document.querySelectorAll('#board .pname'), h = 0;
+    Array.prototype.forEach.call(names, function (b) { b.style.minHeight = ''; h = Math.max(h, b.offsetHeight); });
+    Array.prototype.forEach.call(names, function (b) { b.style.minHeight = h + 'px'; });
+  }
+  var fitTimer = null;
+  window.addEventListener('resize', function () { clearTimeout(fitTimer); fitTimer = setTimeout(fitNames, 120); });
 
   function parseVal(raw) {
     raw = String(raw).trim().replace(/−/g, '-').replace(',', '.');
@@ -461,20 +482,25 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
   function updateSum() {
     var s = currentSum();
     var box = $('sumbox'), v = $('sumv'), lab = $('sumlabel');
+    var bad = false;
     inputs().forEach(function (i) {
-      var neg = parseVal(i.value) < 0;
+      var v = parseVal(i.value), neg = v < 0;
+      if (isNaN(v)) bad = true;
       i.parentNode.classList.toggle('minus', neg);
-      var b = i.parentNode.querySelector('.sign'); if (b) b.textContent = neg ? '−' : '±';
+      i.parentNode.classList.toggle('bad', isNaN(v));
+      i.parentNode.querySelector('.sign').textContent = neg ? '−' : '±';
     });
     var anyTyped = inputs().some(function (i) { return i.value.trim() !== ''; });
-    if (flash) {
+    if (!flash && bad) {
+      box.className = 'sum off'; lab.textContent = 'Tổng ván'; v.textContent = 'Có ô chưa phải số';
+    } else if (flash) {
       box.className = 'sum ' + flash.kind; lab.textContent = flash.kind === 'done' ? 'Xong' : 'Chưa lưu được'; v.textContent = flash.text;
     } else if (s === 0) {
-      box.className = 'sum' + (anyTyped ? ' ok' : ''); lab.textContent = 'Tổng ván mới'; v.textContent = anyTyped ? '0 ✓' : '0';
+      box.className = 'sum' + (anyTyped ? ' ok' : ''); lab.textContent = 'Tổng ván'; v.textContent = anyTyped ? '0 ✓' : '0';
     } else {
-      box.className = 'sum off'; lab.textContent = 'Tổng ván mới'; v.textContent = 'Lệch ' + signed(s);
+      box.className = 'sum off'; lab.textContent = 'Tổng ván'; v.textContent = 'Lệch ' + signed(s);
     }
-    $('saveRound').classList.toggle('dim', s !== 0 || !anyTyped);
+    $('saveRound').classList.toggle('dim', bad || s !== 0 || !anyTyped);
     var tg = balanceTarget(), bb = $('balance');
     if (tg) {
       var p = playerById(tg.dataset.pid);
@@ -613,7 +639,8 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
     inputs().forEach(function (i) { if (i.value !== '') d[i.dataset.pid] = i.value; });
     state.draft = d; save();
   }
-  $('board').addEventListener('input', function () { if (flash && flash.kind === 'err') flash = null; updateSum(); saveDraft(); });
+  /* Bắt đầu gõ ván mới thì tắt nút Hoàn tác, để không lỡ tay khôi phục đè lên điểm đang gõ. */
+  $('board').addEventListener('input', function () { if (flash) flash = null; hideUndo(); updateSum(); saveDraft(); });
   $('board').addEventListener('click', function (e) {
     var b = e.target.closest('[data-sign]');
     if (b) {
