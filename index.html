@@ -1,0 +1,401 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Sổ Điểm Bài">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="theme-color" content="#1B6B4C">
+<title>Sổ Điểm Bài</title>
+<link rel="apple-touch-icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 180 180'%3E%3Crect width='180' height='180' fill='%231B6B4C'/%3E%3Ctext x='90' y='122' font-size='110' text-anchor='middle' fill='white'%3E%E2%99%A0%3C/text%3E%3C/svg%3E">
+<style>
+:root {
+  --bg: #EEF2EF; --surface: #FFFFFF; --surface-2: #E3EAE5; --ink: #14261E; --muted: #5A6D63;
+  --line: #CBD6CF; --accent: #1B6B4C; --accent-ink: #FFFFFF; --pos: #1B7A4E; --neg: #B83227;
+  --lead: #B7791F; --lead-bg: #FBF1DC;
+  --font-display: "Avenir Next Condensed", "Arial Narrow", -apple-system, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  color-scheme: light;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0E1914; --surface: #15251D; --surface-2: #1C3128; --ink: #E5EEE8; --muted: #93A89C;
+    --line: #2B4337; --accent: #3FB886; --accent-ink: #06150F; --pos: #5DD39E; --neg: #FF8A7E;
+    --lead: #E8B64C; --lead-bg: #2D2813; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0E1914; --surface: #15251D; --surface-2: #1C3128; --ink: #E5EEE8; --muted: #93A89C;
+  --line: #2B4337; --accent: #3FB886; --accent-ink: #06150F; --pos: #5DD39E; --neg: #FF8A7E;
+  --lead: #E8B64C; --lead-bg: #2D2813; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--ink); font-family: var(--font-body);
+  font-size: 16px; line-height: 1.45;
+  padding-top: max(20px, env(safe-area-inset-top, 0px));
+  padding-bottom: max(56px, env(safe-area-inset-bottom, 0px));
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+.app { max-width: 720px; margin: 0 auto; display: flex; flex-direction: column; gap: 16px; }
+h1, h2 { font-family: var(--font-display); margin: 0; }
+h1 { font-size: 2.4rem; line-height: 1; font-weight: 700; }
+h2 { font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.top { display: flex; flex-direction: column; gap: 6px; }
+.suits { display: flex; gap: 8px; font-size: 0.95rem; color: var(--muted); letter-spacing: 0.1em; }
+.suits .r { color: var(--neg); }
+.sub { margin: 0; color: var(--muted); font-size: 0.9rem; font-variant-numeric: tabular-nums; }
+.banner { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; background: var(--surface-2); border: 1px dashed var(--line); border-radius: 8px; padding: 10px 12px; font-size: 0.9rem; }
+.banner span { flex: 1 1 200px; min-width: 0; }
+.scores { display: grid; grid-template-columns: repeat(auto-fit, minmax(72px, 1fr)); gap: 8px; }
+.score { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; display: flex; flex-direction: column; min-width: 0; text-align: center; }
+.shead { color: #fff; padding: 7px 4px 8px; display: flex; flex-direction: column; gap: 1px; }
+.sdelta { font-family: var(--font-display); font-weight: 700; font-size: 1rem; line-height: 1; font-variant-numeric: tabular-nums; padding: 0 4px 9px; }
+.sname { color: #fff; font-weight: 700; font-size: 1.35rem; line-height: 1.05; overflow-wrap: anywhere; }
+.snum { font-family: var(--font-display); font-weight: 700; font-size: 2.2rem; line-height: 1; font-variant-numeric: tabular-nums; padding: 9px 4px 3px; }
+.score input[type="text"] { width: 100%; border: none; border-top: 1px solid var(--line); border-radius: 0; min-height: 46px; padding: 0 6px; text-align: center; font-size: 1.2rem; background: var(--bg); color: var(--ink); }
+.score .sign { width: 100%; border: none; border-top: 1px solid var(--line); border-radius: 0; min-height: 40px; font-size: 1.05rem; background: var(--surface-2); min-width: 0; }
+.pos { color: var(--pos); } .neg { color: var(--neg); } .zero { color: var(--muted); }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+.prow { display: flex; align-items: center; justify-content: space-between; gap: 10px; min-width: 0; }
+.field { display: flex; gap: 6px; flex: 0 0 auto; }
+input[type="text"] { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 0 12px; min-height: 44px; -webkit-appearance: none; }
+button { font: inherit; font-weight: 600; cursor: pointer; min-height: 44px; padding: 0 16px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-2); color: var(--ink); -webkit-appearance: none; }
+button.sign { min-width: 44px; padding: 0; font-size: 1.1rem; }
+button.primary { background: var(--accent); border-color: var(--accent); color: var(--accent-ink); flex: 1 1 140px; }
+button.ghost { background: transparent; flex: 1 1 140px; }
+button.armed { background: var(--neg); border-color: var(--neg); color: var(--bg); }
+button:disabled { opacity: 0.5; cursor: not-allowed; }
+:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.sumline { display: flex; justify-content: space-between; align-items: baseline; gap: 12px; font-size: 0.9rem; color: var(--muted); border-top: 1px solid var(--line); padding-top: 10px; }
+.sumline b { font-family: var(--font-display); font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.actions { display: flex; flex-wrap: wrap; gap: 10px; }
+#msg { margin: 0; min-height: 1.3em; font-size: 0.9rem; color: var(--muted); }
+#msg.err { color: var(--neg); }
+.hint { margin: 8px 0 0; font-size: 0.82rem; color: var(--muted); line-height: 1.4; }
+.tablewrap { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+th, td { padding: 8px 10px; text-align: right; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th { font-size: 0.8rem; font-weight: 600; color: var(--muted); }
+th:first-child, td:first-child { text-align: left; color: var(--muted); }
+td.v { font-family: var(--font-display); font-size: 1.3rem; font-weight: 600; }
+td.x { width: 1%; padding-right: 0; }
+td.x button { min-height: 36px; padding: 0 10px; font-size: 0.85rem; }
+.empty { margin: 0; color: var(--muted); }
+.pager { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 12px; }
+.pager span { font-size: 0.9rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+details summary { cursor: pointer; font-family: var(--font-display); font-size: 1.35rem; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase; }
+details[open] summary { margin-bottom: 14px; }
+.set { display: flex; flex-direction: column; gap: 14px; }
+.plist { display: flex; flex-direction: column; gap: 8px; }
+.plist .prow input { width: 100%; text-align: left; flex: 1 1 auto; }
+.plist .prow { gap: 8px; }
+.plist .prow .field { flex: 1 1 auto; min-width: 0; }
+textarea { font: inherit; font-size: 0.9rem; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 8px; padding: 10px 12px; width: 100%; resize: vertical; }
+.backup { display: flex; flex-direction: column; gap: 10px; border-top: 1px solid var(--line); padding-top: 14px; }
+.backup p { margin: 0; font-size: 0.9rem; color: var(--muted); }
+#bmsg { min-height: 1.3em; } #bmsg.err { color: var(--neg); }
+</style>
+</head>
+<body>
+<main class="app">
+  <header class="top">
+    <div class="suits" aria-hidden="true"><span>♠</span><span class="r">♥</span><span>♣</span><span class="r">♦</span></div>
+    <h1>Sổ Điểm Bài</h1>
+    <p class="sub" id="meta"></p>
+    <p class="sub">Điểm lưu trong máy này. Nhớ sao lưu thỉnh thoảng.</p>
+  </header>
+
+  <section class="card" aria-labelledby="h-entry">
+    <h2 class="vh" id="h-entry">Bảng điểm và ghi ván mới</h2>
+    <form id="entry" novalidate>
+      <div class="scores" id="scores"></div>
+      <div class="sumline" style="margin-top:14px"><span>Tổng điểm của ván này <em id="sumhint" style="font-style:normal;color:var(--neg)"></em></span><b id="sumv">0</b></div>
+      <div class="actions" style="margin-top:14px">
+        <button type="button" class="ghost" id="balance">Bù cho tổng bằng 0</button>
+        <button type="submit" class="primary">Lưu ván</button>
+      </div>
+      <p class="hint">Mẹo: nhập điểm 3 người, để trống người còn lại rồi bấm “Bù cho tổng bằng 0” — app tự điền cho người đó để tổng 4 người bằng 0.</p>
+      <p id="msg" role="status" aria-live="polite"></p>
+    </form>
+  </section>
+
+  <section class="card" aria-labelledby="h-hist">
+    <h2 id="h-hist">Các ván đã chơi</h2>
+    <div id="history"></div>
+  </section>
+
+  <section class="card">
+    <details id="settings">
+      <summary>Người chơi và cài đặt</summary>
+      <div class="set">
+        <div class="plist" id="plist"></div>
+        <button type="button" id="addPlayer">Thêm người chơi</button>
+        <button type="button" id="clearRounds">Xóa hết các ván</button>
+        <div class="backup">
+          <strong>Sao lưu điểm</strong>
+          <p>Chép bản sao lưu rồi cất vào ghi chú. Nếu mất điểm, dán lại vào ô bên dưới để khôi phục.</p>
+          <button type="button" id="copyBackup">Sao chép bản sao lưu</button>
+          <textarea id="backupBox" rows="3" placeholder="Dán bản sao lưu vào đây rồi bấm Khôi phục" aria-label="Bản sao lưu"></textarea>
+          <button type="button" id="restoreBackup">Khôi phục từ bản sao lưu</button>
+          <p id="bmsg" role="status" aria-live="polite"></p>
+        </div>
+      </div>
+    </details>
+  </section>
+</main>
+
+<script>
+/* Điểm lấy từ bản trên claude.ai ngày 12/12/2026 — chỉ dùng khi máy chưa có điểm. */
+var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long"},{"id":"sts26w","name":"Hiền"},{"id":"5hr512","name":"Lít"},{"id":"myv0bo","name":"Vy"}],"rounds":[{"id":"7m1mjm","scores":{"5hr512":-28,"lgk8pn":26,"sts26w":-22,"yvkazi":24}},{"id":"fakpa5","scores":{"5hr512":-6,"lgk8pn":2,"sts26w":0,"yvkazi":4}},{"id":"5y2o8p","scores":{"5hr512":10,"lgk8pn":-6,"sts26w":0,"yvkazi":-4}},{"id":"co0si0","scores":{"5hr512":-4,"lgk8pn":2,"sts26w":4,"yvkazi":-2}},{"id":"34sb6e","scores":{"5hr512":-8,"lgk8pn":-6,"sts26w":0,"yvkazi":14}},{"id":"5f7ubh","scores":{"5hr512":0,"lgk8pn":-6,"sts26w":-4,"yvkazi":10}},{"id":"9rujgo","scores":{"5hr512":-8,"lgk8pn":2,"sts26w":6,"yvkazi":0}},{"id":"bzxsd1","scores":{"5hr512":8,"lgk8pn":2,"sts26w":-4,"yvkazi":-6}},{"id":"5rf27m","scores":{"5hr512":-2,"lgk8pn":-6,"sts26w":8,"yvkazi":0}},{"id":"wq5r6w","scores":{"5hr512":-6,"lgk8pn":-2,"sts26w":-8,"yvkazi":16}},{"id":"vzpab1","scores":{"5hr512":-6,"lgk8pn":8,"sts26w":-4,"yvkazi":2}},{"id":"8phf9h","scores":{"5hr512":2,"lgk8pn":-6,"sts26w":8,"yvkazi":-4}},{"id":"p8iwi2","scores":{"5hr512":0,"lgk8pn":-10,"sts26w":0,"yvkazi":10}},{"id":"hict1x","scores":{"5hr512":10,"myv0bo":-2,"sts26w":0,"yvkazi":-8}},{"id":"h0kjd7","scores":{"5hr512":0,"myv0bo":-14,"sts26w":0,"yvkazi":14}},{"id":"u05pit","scores":{"5hr512":-2,"myv0bo":0,"sts26w":10,"yvkazi":-8}},{"id":"l1m1uz","scores":{"5hr512":-6,"myv0bo":10,"sts26w":-4,"yvkazi":0}},{"id":"vcbo6f","scores":{"5hr512":4,"myv0bo":2,"sts26w":-4,"yvkazi":-2}},{"id":"v0s3u6","scores":{"5hr512":2,"myv0bo":-6,"sts26w":8,"yvkazi":-4}},{"id":"cz4hf8","scores":{"5hr512":12,"myv0bo":-2,"sts26w":-14,"yvkazi":4}},{"id":"7gbdga","scores":{"5hr512":-4,"myv0bo":0,"sts26w":-6,"yvkazi":10}},{"id":"x2k6aj","scores":{"5hr512":-4,"myv0bo":-6,"sts26w":8,"yvkazi":2}},{"id":"flfrfq","scores":{"5hr512":-4,"myv0bo":-6,"sts26w":0,"yvkazi":10}}],"updatedAt":1797062302141};
+
+(function () {
+  var KEY = 'so-diem-bai-v1', MAXP = 8, MINP = 2;
+  var $ = function (id) { return document.getElementById(id); };
+  var state;
+
+  function uid() { return Math.random().toString(36).slice(2, 8); }
+  function esc(s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
+  function num(n) { return parseFloat(Number(n).toFixed(2)); }
+  function signed(n) { return n > 0 ? '+' + n : n < 0 ? '−' + Math.abs(n) : '0'; }
+  function plain(n) { return n < 0 ? '−' + Math.abs(n) : String(n); }
+  function cls(n) { return n > 0 ? 'pos' : n < 0 ? 'neg' : 'zero'; }
+
+  function load() {
+    try {
+      var s = JSON.parse(localStorage.getItem(KEY));
+      if (s && Array.isArray(s.players) && Array.isArray(s.rounds)) return s;
+    } catch (e) {}
+    return JSON.parse(JSON.stringify(INITIAL));
+  }
+  function save() { state.updatedAt = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {} }
+
+  function totals() {
+    var t = {};
+    state.players.forEach(function (p) { t[p.id] = 0; });
+    state.rounds.forEach(function (r) {
+      state.players.forEach(function (p) { t[p.id] = num(t[p.id] + (Number(r.scores[p.id]) || 0)); });
+    });
+    return t;
+  }
+
+  function renderScores() {
+    var t = totals();
+    var last = state.rounds[state.rounds.length - 1];
+    var colors = ['#2563EB', '#DC2626', '#059669', '#D97706', '#7C3AED', '#0891B2', '#DB2777', '#CA8A04'];
+    $('scores').innerHTML = state.players.map(function (p, i) {
+      var d = last ? (Number(last.scores[p.id]) || 0) : null;
+      return '<article class="score">' +
+        '<div class="shead" style="background:' + colors[i % colors.length] + '">' +
+        '<div class="sname">' + esc(p.name) + '</div></div>' +
+        '<div class="snum ' + cls(t[p.id]) + '">' + plain(t[p.id]) + '</div>' +
+        '<div class="sdelta ' + (d !== null ? cls(d) : 'zero') + '">' + (d !== null ? signed(d) : '·') + '</div>' +
+        '<input type="text" id="in-' + p.id + '" data-pid="' + p.id + '" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Điểm ván mới của ' + esc(p.name) + '">' +
+        '<button type="button" class="sign" data-sign="' + p.id + '" aria-label="Đổi dấu cộng trừ">±</button>' +
+        '</article>';
+    }).join('');
+    var dr = state.draft || {};
+    Object.keys(dr).forEach(function (id) { var inp = $('in-' + id); if (inp) inp.value = dr[id]; });
+    $('meta').textContent = state.rounds.length + ' ván · ' + state.players.length + ' người chơi';
+    updateSum();
+  }
+
+  function parseVal(raw) {
+    raw = String(raw).trim().replace(/−/g, '-').replace(',', '.');
+    if (raw === '' || raw === '-' || raw === '+') return 0;
+    var n = Number(raw);
+    return isNaN(n) ? NaN : n;
+  }
+  function updateSum() {
+    var s = 0;
+    Array.prototype.forEach.call(document.querySelectorAll('#scores input'), function (i) {
+      var v = parseVal(i.value); if (!isNaN(v)) s += v;
+    });
+    s = num(s);
+    var el = $('sumv'); el.textContent = signed(s); el.className = cls(s);
+    $('sumhint').textContent = s === 0 ? '' : '(cần bằng 0 mới lưu được)';
+    if (s === 0 && $('msg').className === 'err') say('', false);
+  }
+
+  var histPage = 0;
+  function renderHistory() {
+    if (!state.rounds.length) {
+      $('history').innerHTML = '<p class="empty">Chưa có ván nào. Nhập điểm ở trên rồi bấm Lưu ván.</p>';
+      return;
+    }
+    var per = 10;
+    var all = state.rounds.map(function (r, idx) { return { r: r, n: idx + 1 }; }).reverse();
+    var pages = Math.ceil(all.length / per);
+    if (histPage > pages - 1) histPage = pages - 1;
+    if (histPage < 0) histPage = 0;
+    var slice = all.slice(histPage * per, histPage * per + per);
+    var head = '<tr><th>Ván</th>' + state.players.map(function (p) { return '<th>' + esc(p.name) + '</th>'; }).join('') + '<th></th></tr>';
+    var rows = slice.map(function (o) {
+      return '<tr><td>' + o.n + '</td>' + state.players.map(function (p) {
+        var v = Number(o.r.scores[p.id]) || 0;
+        return '<td class="v ' + cls(v) + '">' + signed(v) + '</td>';
+      }).join('') + '<td class="x"><button type="button" data-del="' + o.r.id + '" aria-label="Xóa ván ' + o.n + '">Xóa</button></td></tr>';
+    }).join('');
+    var pager = '';
+    if (pages > 1) {
+      pager = '<div class="pager">' +
+        '<button type="button" data-page="prev"' + (histPage === 0 ? ' disabled' : '') + '>← Mới hơn</button>' +
+        '<span>Trang ' + (histPage + 1) + '/' + pages + '</span>' +
+        '<button type="button" data-page="next"' + (histPage >= pages - 1 ? ' disabled' : '') + '>Cũ hơn →</button>' +
+        '</div>';
+    }
+    $('history').innerHTML = '<div class="tablewrap"><table><thead>' + head + '</thead><tbody>' + rows + '</tbody></table></div>' + pager;
+  }
+
+  function renderSettings() {
+    $('plist').innerHTML = state.players.map(function (p) {
+      return '<div class="prow"><div class="field"><input type="text" maxlength="14" data-name="' + p.id + '" value="' + esc(p.name) + '" aria-label="Tên người chơi"></div>' +
+        '<button type="button" data-rm="' + p.id + '"' + (state.players.length <= MINP ? ' disabled' : '') + '>Bỏ</button></div>';
+    }).join('');
+    $('addPlayer').disabled = state.players.length >= MAXP;
+  }
+
+  function renderAll() { renderScores(); renderHistory(); renderSettings(); }
+
+  function arm(btn, label, done) {
+    if (btn.dataset.armed) { done(); return; }
+    var old = btn.textContent;
+    btn.dataset.armed = '1'; btn.textContent = label; btn.classList.add('armed');
+    setTimeout(function () {
+      if (document.body.contains(btn)) { delete btn.dataset.armed; btn.textContent = old; btn.classList.remove('armed'); }
+    }, 3000);
+  }
+  function say(text, isErr) { var m = $('msg'); m.textContent = text; m.className = isErr ? 'err' : ''; }
+
+  function saveDraft() {
+    var d = {};
+    Array.prototype.forEach.call(document.querySelectorAll('#scores input'), function (i) { if (i.value !== '') d[i.dataset.pid] = i.value; });
+    state.draft = d; save();
+  }
+  $('scores').addEventListener('input', function () { updateSum(); saveDraft(); });
+  $('scores').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-sign]'); if (!b) return;
+    var i = $('in-' + b.dataset.sign);
+    var v = i.value.trim().replace(/−/g, '-');
+    i.value = v.charAt(0) === '-' ? v.slice(1) : '-' + v;
+    i.focus(); updateSum(); saveDraft();
+  });
+
+  $('balance').addEventListener('click', function () {
+    var inputs = Array.prototype.slice.call(document.querySelectorAll('#scores input'));
+    var target = null;
+    for (var k = inputs.length - 1; k >= 0; k--) { if (inputs[k].value.trim() === '') { target = inputs[k]; break; } }
+    if (!target) target = inputs[inputs.length - 1];
+    var others = 0;
+    inputs.forEach(function (i) { if (i !== target) { var v = parseVal(i.value); if (!isNaN(v)) others += v; } });
+    target.value = String(num(-others));
+    updateSum(); saveDraft(); say('', false);
+  });
+
+  $('entry').addEventListener('submit', function (e) {
+    e.preventDefault();
+    var scores = {}, any = false, bad = null;
+    state.players.forEach(function (p) {
+      var raw = $('in-' + p.id).value;
+      var v = parseVal(raw);
+      if (isNaN(v)) { bad = bad || p.name; return; }
+      if (String(raw).trim() !== '') any = true;
+      scores[p.id] = num(v);
+    });
+    if (bad) { say('Điểm của ' + bad + ' chưa phải là số.', true); return; }
+    if (!any) { say('Nhập điểm của ít nhất một người.', true); return; }
+    var total = 0;
+    state.players.forEach(function (p) { total += scores[p.id]; });
+    total = num(total);
+    if (total !== 0) {
+      say('Tổng điểm của ván là ' + signed(total) + ', phải bằng 0 mới lưu được. Kiểm tra lại điểm của từng người.', true);
+      return;
+    }
+    state.rounds.push({ id: uid(), scores: scores });
+    state.draft = {};
+    histPage = 0;
+    save(); renderAll();
+    say('Đã lưu ván ' + state.rounds.length + '.', false);
+  });
+
+  $('history').addEventListener('click', function (e) {
+    var pg = e.target.closest('[data-page]');
+    if (pg) { histPage += (pg.dataset.page === 'next' ? 1 : -1); renderHistory(); return; }
+    var b = e.target.closest('[data-del]'); if (!b) return;
+    arm(b, 'Xóa?', function () {
+      state.rounds = state.rounds.filter(function (r) { return r.id !== b.dataset.del; });
+      save(); renderScores(); renderHistory();
+    });
+  });
+
+  $('plist').addEventListener('input', function (e) {
+    var i = e.target.closest('[data-name]'); if (!i) return;
+    var p = state.players.filter(function (x) { return x.id === i.dataset.name; })[0];
+    if (!p) return;
+    p.name = i.value.trim() || 'Người chơi';
+    save(); renderScores(); renderHistory();
+  });
+  $('plist').addEventListener('click', function (e) {
+    var b = e.target.closest('[data-rm]'); if (!b || b.disabled) return;
+    arm(b, 'Chắc chưa?', function () {
+      state.players = state.players.filter(function (p) { return p.id !== b.dataset.rm; });
+      save(); renderAll();
+    });
+  });
+  $('addPlayer').addEventListener('click', function () {
+    if (state.players.length >= MAXP) return;
+    state.players.push({ id: uid(), name: 'Người ' + (state.players.length + 1) });
+    save(); renderAll();
+  });
+  $('clearRounds').addEventListener('click', function () {
+    var b = $('clearRounds');
+    arm(b, 'Bấm lần nữa để xóa hết', function () {
+      state.rounds = []; save(); renderAll();
+      delete b.dataset.armed; b.classList.remove('armed'); b.textContent = 'Xóa hết các ván';
+    });
+  });
+
+  function bsay(t, err) { var m = $('bmsg'); m.textContent = t; m.className = err ? 'err' : ''; }
+  $('copyBackup').addEventListener('click', function () {
+    var box = $('backupBox');
+    var text = JSON.stringify({ v: 1, players: state.players, rounds: state.rounds, lowWins: !!state.lowWins });
+    box.value = text;
+    function fallback() {
+      box.focus(); box.select();
+      bsay('Chưa tự chép được. Hãy giữ vào ô bên dưới, chọn Sao chép rồi dán vào ghi chú để cất.', true);
+    }
+    try {
+      navigator.clipboard.writeText(text).then(function () {
+        bsay('Đã chép. Dán vào ghi chú hay tin nhắn để cất.', false);
+      }, fallback);
+    } catch (e) { fallback(); }
+  });
+  $('restoreBackup').addEventListener('click', function () {
+    var data;
+    try { data = JSON.parse($('backupBox').value); } catch (e) { data = null; }
+    var ok = data && Array.isArray(data.players) && Array.isArray(data.rounds) &&
+      data.players.length >= MINP && data.players.length <= MAXP &&
+      data.players.every(function (p) { return p && typeof p.id === 'string' && typeof p.name === 'string'; }) &&
+      data.rounds.every(function (r) { return r && typeof r.id === 'string' && r.scores && typeof r.scores === 'object'; });
+    if (!ok) { bsay('Đoạn chữ này không phải bản sao lưu hợp lệ.', true); return; }
+    var b = $('restoreBackup');
+    arm(b, 'Sẽ thay toàn bộ điểm hiện tại. Bấm lần nữa', function () {
+      state = { players: data.players, rounds: data.rounds, lowWins: !!data.lowWins, draft: {} };
+      save(); renderAll();
+      $('backupBox').value = '';
+      delete b.dataset.armed; b.classList.remove('armed'); b.textContent = 'Khôi phục từ bản sao lưu';
+      bsay('Đã khôi phục ' + state.rounds.length + ' ván.', false);
+    });
+  });
+
+  state = load();
+  renderAll();
+})();
+</script>
+</body>
+</html>
