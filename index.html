@@ -426,6 +426,11 @@ var INITIAL = {"draft":{},"lowWins":false,"players":[{"id":"yvkazi","name":"Long
 
   state = load();
   renderAll();
+
+  /* Cất trang vào máy (sw.js) để mất mạng vẫn mở được. */
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    try { navigator.serviceWorker.register('sw.js').catch(function () {}); } catch (e) {}
+  }
 })();
 </script>
 </body>
